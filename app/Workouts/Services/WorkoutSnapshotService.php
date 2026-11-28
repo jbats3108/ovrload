@@ -432,18 +432,14 @@ final readonly class WorkoutSnapshotService
         }
 
         $segmentWeightGrams = $data->segmentWeightGrams();
-        $hasSegments = $segmentWeightGrams !== null && count($segmentWeightGrams) >= 2;
         $isPlannedDropset = $set->isDropset();
 
-        if ($isPlannedDropset && ! $hasSegments) {
+        // A planned dropset must be logged with segments; the logger rejects a too-short list.
+        if ($isPlannedDropset && ($segmentWeightGrams === null || count($segmentWeightGrams) < 2)) {
             throw new WorkoutServiceException(WorkoutService::PLANNED_DROPSET_REQUIRES_SEGMENTS_ERROR);
         }
 
-        if ($hasSegments) {
-            if (count($segmentWeightGrams) < 2) {
-                throw new WorkoutServiceException(WorkoutService::DROPSET_REQUIRES_SEGMENTS_ERROR);
-            }
-
+        if ($segmentWeightGrams !== null) {
             $this->setLogger->applyLoggedValues(
                 $set,
                 reps: $data->reps,
