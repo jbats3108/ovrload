@@ -264,9 +264,11 @@ const toc = [
                         <strong class="text-foreground">Skip rest of round</strong> to advance straight to the next round or the next block.
                     </li>
                     <li>
-                        <strong class="text-foreground">Exclusions & Progression:</strong> Warm-ups, dropsets, deload alternate lifts, and automatic
-                        progression bumps are excluded on circuits. Timed singles also skip Floor, dropsets, and progression bumps. Circuits
-                        participate in Deload sessions with scaled loads and reps without progression prompts.
+                        <strong class="text-foreground">Exclusions &amp; Progression:</strong> Warm-ups, dropsets, deload alternate lifts, and
+                        per-station Target or Floor overrides are not available on circuits. Rep-based stations still carry forward and can earn a
+                        finish bump like a single — Target is the station’s reps, and with no Floor set the 1-rep fallback applies. Timed stations
+                        never do. Timed singles also skip Floor, dropsets, and progression bumps. Circuits participate in Deload sessions with scaled
+                        loads and reps without progression prompts.
                     </li>
                 </ul>
             </section>
@@ -422,7 +424,8 @@ const toc = [
                         <p class="font-medium text-foreground">Circuit blocks &amp; timed singles</p>
                         <p class="mt-1">
                             One or more stations linked into a circuit with dual rest periods (station rest when 2+, plus round rest). Rep or timed
-                            duration on circuit stations and on standard single exercises, with live countdown timers and round skipping.
+                            duration on circuit stations and on standard single exercises, with live countdown timers and round skipping. Rep-based
+                            stations still carry forward and can earn a finish bump; timed stations do not.
                         </p>
                     </li>
                     <li>

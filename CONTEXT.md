@@ -30,7 +30,7 @@ A block with exactly two exercises played as matched rounds: A → transition �
 _Avoid_: Circuit, giant set, pairing (as a noun for the block)
 
 **Circuit**:
-A block with one or more stations played in round-based rotation. Dual rest: station rest between stations in a round (hidden when only one station) and round rest after the last station. Stations may use rep or timed prescriptions. No warm-ups, dropsets, profiles, or automatic progression.
+A block with one or more stations played in round-based rotation. Dual rest: station rest between stations in a round (hidden when only one station) and round rest after the last station. Stations may use rep or timed prescriptions. No warm-ups, dropsets, or profiles, and no per-station Target or Floor override. Rep-based stations nevertheless carry forward and can earn a finish bump like a **Single**: Target is the station’s prescribed reps, and with no Floor set the 1-rep fallback applies. Timed stations neither carry forward nor bump.
 _Avoid_: Giant set, complex, AMRAP (as product labels)
 
 **Timed prescription**:
