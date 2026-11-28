@@ -12,6 +12,9 @@ final readonly class WorkoutSetLogger
     /**
      * @param  list<int>|null  $segmentWeightGrams
      * @param  array{bar_g: int, per_side: list<array{denomination_g: int, count: int}>}|null  $plateStack
+     * @param  bool  $deleteExistingSegments  Pass false only when the caller already cleared this set's
+     *                                        segments: replacement segments reuse positions 1..n and
+     *                                        `workout_set_segments` is unique per (set, position).
      *
      * @throws WorkoutServiceException
      */
@@ -40,16 +43,15 @@ final readonly class WorkoutSetLogger
             return;
         }
 
+        // A non-null segment list always logs as a dropset, so it needs at least two segments.
+        if ($segmentWeightGrams !== null && count($segmentWeightGrams) < 2) {
+            throw new WorkoutServiceException(WorkoutService::DROPSET_REQUIRES_SEGMENTS_ERROR);
+        }
+
         $set->is_skipped = false;
         $set->note = self::normalizeNote($note);
 
-        $hasSegments = $segmentWeightGrams !== null && count($segmentWeightGrams) >= 2;
-
-        if ($hasSegments) {
-            if (count($segmentWeightGrams) < 2) {
-                throw new WorkoutServiceException(WorkoutService::DROPSET_REQUIRES_SEGMENTS_ERROR);
-            }
-
+        if ($segmentWeightGrams !== null) {
             $set->replaceSegments($segmentWeightGrams, $deleteExistingSegments);
             $set->reps = $reps;
             $set->duration_seconds = null;
