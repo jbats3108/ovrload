@@ -257,6 +257,7 @@ final readonly class ExerciseProfileAssignmentService
             ->all();
 
         $warmUp->warmUpSteps()->delete();
+        $createdSteps = 0;
         foreach ($recipe->warmUpSteps as $index => $step) {
             $normalized = WarmUpStepSupport::normalize($step);
             if ($normalized === null) {
@@ -271,9 +272,13 @@ final readonly class ExerciseProfileAssignmentService
                 'reps' => $normalized['reps'],
                 'has_setup_after' => $existingSetupFlags[$index] ?? false,
             ]);
+            $createdSteps++;
         }
-        $warmUp->forceFill(['set_count' => count($recipe->warmUpSteps)])->save();
-        if ($recipe->warmUpSteps === []) {
+
+        // Count what was actually written: an unnormalisable recipe step is skipped.
+        $warmUp->forceFill(['set_count' => $createdSteps])->save();
+
+        if ($createdSteps === 0) {
             $block->forceFill(['has_setup_after_warm_up' => false])->save();
         }
     }
