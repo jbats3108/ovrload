@@ -48,7 +48,7 @@ Public order matches `/beta-tester-faqs`, including recently added items.
 - ~~**Routine Progression Style**~~ — shipped (per-routine style + mid-block; Training seeds new routines only)
 - ~~**Per-profile Deload factors**~~ — shipped (weight/reps on Exercise Profile with auto-push; velocity on routine)
 
-**Solo-lifter queue (updated 2026-10-28):** shipped Swap A↔B, Do groups later, Circuits, Progression Style, Stepper controls, timed Singles + 1-station circuits. Dropped: Better History Edits, lbs, automatic circuit progression, flaky-network drafts. Deprioritized (low demand): rack inventory, dropsets on supersets, Viewable Progression Data. Public FAQ feature list is clear of high-demand solo items.
+**Solo-lifter queue (updated 2026-10-28):** shipped Swap A↔B, Do groups later, Circuits, Progression Style, Stepper controls, timed Singles + 1-station circuits. Dropped: Better History Edits, lbs, automatic circuit progression (reversed 2026-11-28 — rep-based circuit stations do carry forward and bump; CONTEXT/Tutorial/FAQ were aligned to the code), flaky-network drafts. Deprioritized (low demand): rack inventory, dropsets on supersets, Viewable Progression Data. Public FAQ feature list is clear of high-demand solo items.
 
 ### Code quality & security
 

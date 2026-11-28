@@ -159,6 +159,27 @@ class WorkoutHistoryControllerTest extends TestCase
     }
 
     #[Test]
+    public function editing_latest_workout_to_hit_target_re_offers_bump(): void
+    {
+        [$workout] = $this->createFinishedWorkout(reps: 3, weightGrams: 80000);
+
+        $this->assertNull(session("workout_progression.{$workout->id}"));
+
+        $set = $this->firstWorkingSet($workout->id);
+
+        $this->actingAs($this->user)
+            ->put(route('history.update', $workout), $this->historySetPayload($set, reps: 6, weightKg: 80))
+            ->assertRedirect(route('workouts.progression', $workout))
+            ->assertSessionHas('success', 'Workout saved.');
+
+        $stored = session("workout_progression.{$workout->id}");
+        $this->assertIsArray($stored);
+        $this->assertCount(1, $stored);
+        $this->assertSame(80000, $stored[0]['from_weight_g'] ?? $stored[0]['fromWeightG'] ?? null);
+        $this->assertSame(82500, $stored[0]['to_weight_g'] ?? $stored[0]['toWeightG'] ?? null);
+    }
+
+    #[Test]
     public function older_finished_workout_edit_does_not_re_evaluate(): void
     {
         [$older, $routineExercise, $routine] = $this->createFinishedWorkout(reps: 6, weightGrams: 80000);
