@@ -62,7 +62,13 @@ final readonly class WorkoutHistoryService
             return null;
         }
 
-        $session = $this->progressionService->reEvaluateProgression($workout, collectNewBumps: false);
+        // Editing a finished workout can re-offer bumps (e.g. reps raised to Target
+        // after a sub-target finish). Only suppress new bumps while an unconsumed
+        // finish proposal is pending, so carry-forward cannot overwrite it.
+        $session = $this->progressionService->reEvaluateProgression(
+            $workout,
+            collectNewBumps: ! $this->progressionService->hasProgressionSession($workout),
+        );
 
         if ($session->hasActions()) {
             $this->progressionService->storeProgressionSession($workout, $session);
