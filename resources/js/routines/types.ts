@@ -112,3 +112,70 @@ export type DeloadSettingsDensity = {
     repsHint: string;
     everyHint: string;
 };
+
+/** Read-only summary of a routine (`routines/Show`). */
+export type RoutineSummaryWarmUpStep = {
+    mode: 'percent' | 'bar' | 'fixed';
+    reps: number;
+    percent: number | null;
+    /** Absolute load resolved by the server, in kg. Null when it cannot be computed. */
+    load_kg: number | null;
+    has_setup_after: boolean;
+};
+
+export type RoutineSummaryWarmUp = {
+    set_count: number;
+    rest_seconds: number;
+    steps: RoutineSummaryWarmUpStep[];
+};
+
+export type RoutineSummaryDropset = {
+    set_index: number;
+    segments: { weight_kg: number }[];
+};
+
+export type RoutineSummarySetGroup = {
+    set_count: number;
+    rest_seconds: number;
+    dropsets: RoutineSummaryDropset[];
+};
+
+export type RoutineSummaryExercise = {
+    position: number;
+    exercise_id: number | null;
+    name: string;
+    is_timed: boolean;
+    working_weight_kg: number;
+    prescribed_reps: number | null;
+    prescribed_duration_seconds: number | null;
+    note: string | null;
+    deload_weight_factor: number;
+    deload_reps_factor: number;
+    deload_alternate_name: string | null;
+    deload_alternate_weight_kg: number | null;
+    deload_alternate_note: string | null;
+};
+
+export type RoutineSummaryBlock = {
+    position: number;
+    type: 'single' | 'superset' | 'circuit';
+    has_setup_after: boolean;
+    has_setup_after_warm_up: boolean;
+    stage_rest_seconds: number | null;
+    exercises: RoutineSummaryExercise[];
+    working: RoutineSummarySetGroup;
+    warm_up: RoutineSummaryWarmUp | null;
+};
+
+export type RoutineSummary = {
+    id: number;
+    slug: string;
+    name: string;
+    weight_unit: string;
+    progression_style: 'straight_sets' | 'progressive_overload';
+    progressive_mid_block: 'ask' | 'auto';
+    deload_every_n: number;
+    default_exercise_profile_name: string | null;
+    updated_at: string;
+    blocks: RoutineSummaryBlock[];
+};

@@ -32,6 +32,7 @@ Public order matches `/beta-tester-faqs`, including recently added items.
 10. ~~**Skip a block and come back later in Play**~~ — shipped as **Do groups later**; kept on public FAQ as recently added
 11. **Dropsets on supersets** — multi-segment dropsets inside a two-exercise superset round — deprioritized (low demand)
 12. ~~**Routine Progression Style**~~ — recently added
+13. ~~**Summary view of Routine**~~ — recently added (read-only `routines.show`; computed warm-up loads; entry from the Dashboard card)
 
 ### Parked (internal — not on public FAQ)
 
@@ -48,7 +49,7 @@ Public order matches `/beta-tester-faqs`, including recently added items.
 - ~~**Routine Progression Style**~~ — shipped (per-routine style + mid-block; Training seeds new routines only)
 - ~~**Per-profile Deload factors**~~ — shipped (weight/reps on Exercise Profile with auto-push; velocity on routine)
 
-**Solo-lifter queue (updated 2026-10-28):** shipped Swap A↔B, Do groups later, Circuits, Progression Style, Stepper controls, timed Singles + 1-station circuits. Dropped: Better History Edits, lbs, automatic circuit progression (reversed 2026-11-28 — rep-based circuit stations do carry forward and bump; CONTEXT/Tutorial/FAQ were aligned to the code), flaky-network drafts. Deprioritized (low demand): rack inventory, dropsets on supersets, Viewable Progression Data. Public FAQ feature list is clear of high-demand solo items.
+**Solo-lifter queue (updated 2026-10-28):** shipped Swap A↔B, Do groups later, Circuits, Progression Style, Stepper controls, timed Singles + 1-station circuits, Summary view. Dropped: Better History Edits, lbs, automatic circuit progression (reversed 2026-11-28 — rep-based circuit stations do carry forward and bump; CONTEXT/Tutorial/FAQ were aligned to the code), flaky-network drafts. Deprioritized (low demand): rack inventory, dropsets on supersets, Viewable Progression Data. Public FAQ feature list is clear of high-demand solo items.
 
 ### Code quality & security
 

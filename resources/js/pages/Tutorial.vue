@@ -14,6 +14,7 @@ const toc = [
     { href: '#training', label: 'Training preferences' },
     { href: '#profiles', label: 'Exercise profiles' },
     { href: '#editor', label: 'Create a routine' },
+    { href: '#summary', label: 'Read a routine' },
     { href: '#notes', label: 'Notes' },
     { href: '#circuits', label: 'Circuit blocks' },
     { href: '#play', label: 'Play a workout' },
@@ -216,6 +217,17 @@ const toc = [
                 />
                 <p v-if="isSignedIn">
                     <Link :href="route('routines.create')" class="font-medium text-primary underline-offset-2 hover:underline">Create a routine</Link>
+                </p>
+            </section>
+
+            <section id="summary" class="mt-12 scroll-mt-20 space-y-3">
+                <h2 class="text-2xl font-bold tracking-tight">Read a routine at a glance</h2>
+                <p class="text-muted-foreground">
+                    Tap a routine's name on the Dashboard — or the eye icon on its card — to open a read-only
+                    <strong class="text-foreground">summary</strong>. It lists every exercise in order with its working weight and Target (or time),
+                    the warm-up ladder with loads already worked out, dropsets, and any per-exercise deload recipe. The summary never changes the
+                    routine: use <strong class="text-foreground">Edit</strong> in its header to make changes, and Start or Deload from the Dashboard
+                    card to train.
                 </p>
             </section>
 

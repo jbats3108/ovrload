@@ -73,6 +73,12 @@ const backlogItems = [
         title: 'Dropsets on supersets',
         description: 'Use multi-segment dropsets inside a superset round, not only on single-exercise blocks.',
     },
+    {
+        title: 'Summary view of Routine',
+        description:
+            'A read-only view of a routine: every exercise in order with its working weight and Target (or time), the warm-up ladder with loads worked out for you, dropsets, and any per-exercise deload recipe. Open it from a routine card on the Dashboard; Edit stays one tap away.',
+        recentlyAdded: true,
+    },
 ] as const;
 
 function recentlyAdded(item: (typeof backlogItems)[number]): boolean {
