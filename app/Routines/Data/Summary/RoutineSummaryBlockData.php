@@ -76,7 +76,7 @@ class RoutineSummaryBlockData extends Data
         }
 
         return new self(
-            position: (int) $structure->position,
+            position: $structure->position,
             type: $structure->type,
             hasSetupAfter: $structure->hasSetupAfter,
             hasSetupAfterWarmUp: $structure->hasSetupAfterWarmUp,
