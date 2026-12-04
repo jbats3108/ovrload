@@ -2,7 +2,7 @@
 import { Button } from '@/components/ui/button';
 import type { Routine } from '@/routines/types';
 import { Link } from '@inertiajs/vue3';
-import { Copy, Pencil, Trash2 } from 'lucide-vue-next';
+import { Copy, Eye, Pencil, Trash2 } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 const props = defineProps<{
@@ -34,7 +34,9 @@ const startTitle = (mode: 'standard' | 'deload') => {
 <template>
     <div class="rounded-xl border border-border bg-card p-4">
         <div>
-            <h3 class="text-lg font-semibold">{{ routine.name }}</h3>
+            <h3 class="text-lg font-semibold">
+                <Link :href="route('routines.show', routine.slug)" class="hover:text-primary">{{ routine.name }}</Link>
+            </h3>
             <p class="mt-1 font-mono text-xs text-muted-foreground">
                 Deload {{ deloadEveryN > 0 ? `every ${deloadEveryN}` : 'no suggest' }}
                 <template v-if="hasFinishedDeload">
@@ -68,6 +70,16 @@ const startTitle = (mode: 'standard' | 'deload') => {
                 </Button>
             </div>
             <div class="flex items-center gap-1">
+                <Button variant="ghost" size="icon-sm" as-child>
+                    <Link
+                        :href="route('routines.show', routine.slug)"
+                        class="text-muted-foreground hover:text-primary"
+                        title="View routine summary"
+                        aria-label="View routine summary"
+                    >
+                        <Eye class="size-5" />
+                    </Link>
+                </Button>
                 <Button variant="ghost" size="icon-sm" as-child>
                     <Link
                         :href="route('routines.edit', routine.slug)"
