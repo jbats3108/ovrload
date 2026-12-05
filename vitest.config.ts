@@ -21,7 +21,10 @@ export default defineConfig({
                 'resources/js/**/*.test.ts',
                 'resources/js/**/*.d.ts',
                 'resources/js/app.ts',
-                'resources/js/ziggy.js',
+                // Laravel Wayfinder output (generated, not hand-written source).
+                'resources/js/actions/**',
+                'resources/js/routes/**',
+                'resources/js/wayfinder/**',
                 'resources/js/pages/**',
                 'resources/js/components/ui/**',
                 'vite/**/*.test.ts',

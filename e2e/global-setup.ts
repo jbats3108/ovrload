@@ -5,5 +5,5 @@ export default async function globalSetup(): Promise<void> {
         execSync('php artisan migrate:fresh --seed --seeder=E2eSeeder --force', { stdio: 'inherit' });
     }
 
-    execSync('php artisan ziggy:generate', { stdio: 'inherit' });
+    execSync('php artisan wayfinder:generate --with-form', { stdio: 'inherit' });
 }

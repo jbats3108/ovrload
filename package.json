@@ -24,6 +24,7 @@
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",
+        "@laravel/vite-plugin-wayfinder": "^0.1.11",
         "@playwright/test": "^1.62.0",
         "@types/node": "^22.13.5",
         "@vitest/coverage-v8": "^5.1.2",
