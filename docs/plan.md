@@ -71,7 +71,7 @@ Public order matches `/beta-tester-faqs`, including recently added items.
 - **Maintenance handoff plan** — reduce ongoing Cursor dependence so a human can keep the app running without constant AI spend
 - **Storybook for components?** — component catalog to support human handover (from Notion inbox)
 - ~~**Business card / flyer design, logo files somewhere**~~ — done
-- **Automated dependency updates** — no Dependabot/Renovate config yet, so bumps are manual (see the 2026-12-05 dependency sweep under **Code quality & security**). Add a bot or a recurring reminder before the next sweep.
+- ~~**Automated dependency updates**~~ — done: `.github/dependabot.yml` opens **daily** PRs for `composer`, `npm` and `github-actions` against `main` (no auto-merge; each PR runs `ci.yml`). Minor/patch are grouped per ecosystem, `larastan`/`rector`/`phpstan` are grouped so they move in lockstep, and `@types/node` / `typescript` majors stay ignored per the 2026-12-05 sweep (Node 22 pin, `typescript-eslint` peer cap). `compose.yaml` images are left out — Sail generates them.
 
 **Note (not backlog):** soft host cap ~100 accounts — prod Laravel Cloud Flex **512 MiB** app (~17 concurrent HTTP per replica) + MySQL **512 MiB** / **5 GB**. Pause / slow Admin invites before upgrading or asking for money. Not advertised on public FAQ.
 
