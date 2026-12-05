@@ -2,9 +2,7 @@ import type { Block, WarmUpStep } from '@/routines/types';
 import { formatWarmUpStepLabel, isValidWarmUpStep, resolvedWarmUpMode } from '@/shared/warmUpStep';
 
 type ParsedWarmUpStep =
-    | { mode: 'bar'; reps: number }
-    | { mode: 'percent'; percent: number; reps: number }
-    | { mode: 'fixed'; weight_kg: number; reps: number };
+    { mode: 'bar'; reps: number } | { mode: 'percent'; percent: number; reps: number } | { mode: 'fixed'; weight_kg: number; reps: number };
 
 export function warmUpText(block: Block): string {
     return block.warm_up.steps.map(formatWarmUpStepLabel).join(', ');

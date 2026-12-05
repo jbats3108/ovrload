@@ -108,22 +108,24 @@ describe('restAlert', () => {
 
         vi.stubGlobal(
             'AudioContext',
-            vi.fn(() => ({
-                state: 'running',
-                createOscillator: vi.fn(() => ({
-                    type: 'sine',
-                    frequency: { value: 0 },
-                    connect,
-                    start,
-                    stop,
-                })),
-                createGain: vi.fn(() => ({
-                    gain: { value: 0 },
-                    connect,
-                })),
-                destination: {},
-                resume,
-            })),
+            vi.fn(function MockAudioContext() {
+                return {
+                    state: 'running',
+                    createOscillator: vi.fn(() => ({
+                        type: 'sine',
+                        frequency: { value: 0 },
+                        connect,
+                        start,
+                        stop,
+                    })),
+                    createGain: vi.fn(() => ({
+                        gain: { value: 0 },
+                        connect,
+                    })),
+                    destination: {},
+                    resume,
+                };
+            }),
         );
 
         primeRestAlerts();
@@ -161,16 +163,18 @@ describe('restAlert', () => {
 
         vi.stubGlobal(
             'AudioContext',
-            vi.fn(() => ({
-                state: 'running',
-                createOscillator,
-                createGain: vi.fn(() => ({
-                    gain: { value: 0 },
-                    connect,
-                })),
-                destination: {},
-                resume,
-            })),
+            vi.fn(function MockAudioContext() {
+                return {
+                    state: 'running',
+                    createOscillator,
+                    createGain: vi.fn(() => ({
+                        gain: { value: 0 },
+                        connect,
+                    })),
+                    destination: {},
+                    resume,
+                };
+            }),
         );
         vi.useFakeTimers();
 
@@ -195,13 +199,15 @@ describe('restAlert', () => {
         const resume = vi.fn().mockResolvedValue(undefined);
         vi.stubGlobal(
             'AudioContext',
-            vi.fn(() => ({
-                state: 'suspended',
-                createOscillator: vi.fn(),
-                createGain: vi.fn(),
-                destination: {},
-                resume,
-            })),
+            vi.fn(function MockAudioContext() {
+                return {
+                    state: 'suspended',
+                    createOscillator: vi.fn(),
+                    createGain: vi.fn(),
+                    destination: {},
+                    resume,
+                };
+            }),
         );
 
         prepareRestAlerts();
@@ -232,16 +238,18 @@ describe('restAlert', () => {
 
         vi.stubGlobal(
             'AudioContext',
-            vi.fn(() => ({
-                state: 'running',
-                createOscillator,
-                createGain: vi.fn(() => ({
-                    gain: { value: 0 },
-                    connect,
-                })),
-                destination: {},
-                resume: vi.fn(),
-            })),
+            vi.fn(function MockAudioContext() {
+                return {
+                    state: 'running',
+                    createOscillator,
+                    createGain: vi.fn(() => ({
+                        gain: { value: 0 },
+                        connect,
+                    })),
+                    destination: {},
+                    resume: vi.fn(),
+                };
+            }),
         );
         vi.useFakeTimers();
 
@@ -257,22 +265,24 @@ describe('restAlert', () => {
         const start = vi.fn();
         vi.stubGlobal(
             'AudioContext',
-            vi.fn(() => ({
-                state: 'running',
-                createOscillator: vi.fn(() => ({
-                    type: 'sine',
-                    frequency: { value: 0 },
-                    connect: vi.fn(),
-                    start,
-                    stop: vi.fn(),
-                })),
-                createGain: vi.fn(() => ({
-                    gain: { value: 0 },
-                    connect: vi.fn(),
-                })),
-                destination: {},
-                resume: vi.fn(),
-            })),
+            vi.fn(function MockAudioContext() {
+                return {
+                    state: 'running',
+                    createOscillator: vi.fn(() => ({
+                        type: 'sine',
+                        frequency: { value: 0 },
+                        connect: vi.fn(),
+                        start,
+                        stop: vi.fn(),
+                    })),
+                    createGain: vi.fn(() => ({
+                        gain: { value: 0 },
+                        connect: vi.fn(),
+                    })),
+                    destination: {},
+                    resume: vi.fn(),
+                };
+            }),
         );
 
         primeRestAlerts();

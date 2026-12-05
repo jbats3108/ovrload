@@ -8,7 +8,9 @@ async function clearInProgressWorkout(page: Page): Promise<void> {
         const dialog = page.getByRole('dialog');
         await expect(dialog.getByRole('heading', { name: 'Abandon this workout?' })).toBeVisible();
         await dialog.getByRole('button', { name: 'Abandon' }).click();
-        await expect(abandon).not.toBeVisible();
+        // Assert on the count, not visibility: the page button and the dialog's button briefly
+        // co-exist while the dialog unmounts, and a page-wide locator would break Playwright strict mode.
+        await expect(page.getByRole('button', { name: 'Abandon' })).toHaveCount(0, { timeout: 15_000 });
     }
 }
 
