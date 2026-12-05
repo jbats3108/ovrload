@@ -59,8 +59,7 @@ export function historyWarmUpGroups(sets: PlayerSet[]): Array<{ exerciseName: st
 }
 
 export type HistoryBlockRow =
-    | { type: 'warm_up'; key: string; sets: PlayerSet[] }
-    | { type: 'working_group'; key: string; exerciseName: string; sets: PlayerSet[] };
+    { type: 'warm_up'; key: string; sets: PlayerSet[] } | { type: 'working_group'; key: string; exerciseName: string; sets: PlayerSet[] };
 
 /** One warm-up cluster + one working group per exercise (set order preserved). */
 export function historyRowsForBlock(sets: PlayerSet[]): HistoryBlockRow[] {
