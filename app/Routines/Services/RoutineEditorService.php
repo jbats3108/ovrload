@@ -4,7 +4,6 @@ namespace App\Routines\Services;
 
 use App\ExerciseProfiles\Models\ExerciseProfile;
 use App\ExerciseProfiles\Services\ExerciseProfileService;
-use App\Routines\Data\Editor\SyncRoutineBlockData;
 use App\Routines\Data\Editor\SyncRoutineData;
 use App\Routines\Exceptions\RoutineStaleException;
 use App\Routines\Models\Routine;
@@ -52,12 +51,8 @@ class RoutineEditorService
             $blocks = ($data->blocks ?? [])
                 |> iterator_to_array(...)
                 |> array_values(...);
-            $lastIndex = count($blocks) - 1;
 
-            foreach ($blocks as $index => $blockData) {
-                /** @var SyncRoutineBlockData $blockData */
-                $this->blockWriter->create($locked, $index + 1, $blockData, $index === $lastIndex, $references);
-            }
+            $this->blockWriter->replaceBlocks($locked, $blocks, $references);
 
             return $locked->fresh(Routine::EDITOR_STRUCTURE) ?? $locked;
         });

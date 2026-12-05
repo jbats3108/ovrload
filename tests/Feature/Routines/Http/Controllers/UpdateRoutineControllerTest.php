@@ -131,6 +131,8 @@ class UpdateRoutineControllerTest extends TestCase
                     'shared_profile_id' => $profile->id,
                     'shared_profile_fingerprint' => $profile->recipe()->sharedFingerprint(),
                     'prescribed_reps' => $profile->target_reps,
+                    'deload_weight_factor' => 0.65,
+                    'deload_reps_factor' => 0.4,
                     'working' => ['set_count' => 3, 'rest_seconds' => $profile->working_rest_seconds],
                     'warm_up' => [
                         'set_count' => count($profile->warm_up_steps),
@@ -150,6 +152,8 @@ class UpdateRoutineControllerTest extends TestCase
         $this->assertSame($profile->id, $savedExercise->exercise_profile_id);
         $this->assertSame($profile->id, $savedBlock->shared_exercise_profile_id);
         $this->assertSame($profile->recipe()->fingerprint(), $savedExercise->exercise_profile_fingerprint);
+        $this->assertEqualsWithDelta(0.65, (float) $savedExercise->deload_weight_factor, 0.0001);
+        $this->assertEqualsWithDelta(0.4, (float) $savedExercise->deload_reps_factor, 0.0001);
         $this->assertNotNull($savedWarmUps);
         $this->assertCount(4, $savedWarmUps);
         $this->assertSame(WarmUpWeightMode::Bar, $savedWarmUps->first()->weight_mode);
@@ -858,6 +862,13 @@ class UpdateRoutineControllerTest extends TestCase
             $queries,
             static fn (string $sql): bool => str_starts_with($sql, 'delete from') && str_contains($sql, 'routine_blocks'),
         ), 'Replacing blocks should clear them in a single statement.');
+
+        foreach (['routine_blocks', 'routine_block_exercises', 'routine_set_groups', 'routine_warm_up_steps'] as $table) {
+            $this->assertCount(1, array_filter(
+                $queries,
+                static fn (string $sql): bool => str_starts_with($sql, 'insert into') && str_contains($sql, $table),
+            ), "Expected one bulk insert into {$table}.");
+        }
 
         $this->assertSame(3, $routine->fresh()->blocks()->count());
     }
