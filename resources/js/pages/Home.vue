@@ -2,6 +2,7 @@
 import BrandName from '@/components/BrandName.vue';
 import PublicSiteHeader from '@/components/PublicSiteHeader.vue';
 import { Head, Link } from '@inertiajs/vue3';
+import { login } from '@/routes';
 </script>
 
 <template>
@@ -21,7 +22,7 @@ import { Head, Link } from '@inertiajs/vue3';
 
             <div class="home-cta mt-10 flex w-full max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center">
                 <Link
-                    :href="route('login')"
+                    :href="login.url()"
                     class="rounded-md bg-primary px-8 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
                 >
                     Log in

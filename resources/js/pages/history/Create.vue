@@ -19,6 +19,7 @@ import type { HistoricalCreateForm } from '@/workouts/types';
 import { Head, useForm } from '@inertiajs/vue3';
 import { Minus, Plus } from 'lucide-vue-next';
 import { computed, nextTick, ref, watch } from 'vue';
+import { store as historyStore } from '@/routes/history';
 
 const props = defineProps<{
     form: HistoricalCreateForm;
@@ -199,7 +200,7 @@ const submit = () => {
         return payload;
     });
 
-    submitForm.post(route('history.store', props.form.routine_slug));
+    submitForm.post(historyStore.url(props.form.routine_slug));
 };
 </script>
 

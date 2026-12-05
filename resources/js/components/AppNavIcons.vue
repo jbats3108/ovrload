@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useZiggyRoute } from '@/shared/composables/useZiggyRoute';
+import { dashboard, logout as logoutRoute } from '@/routes';
 import { accountNavItems, isPathActive, preferencesNavItems, primaryNavItems } from '@/shared/lib/appNav';
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { History, LayoutGrid, LogOut, Palette, Shield, SlidersHorizontal, UserRound } from 'lucide-vue-next';
@@ -18,7 +18,6 @@ const emit = defineEmits<{
 }>();
 
 const page = usePage();
-const route = useZiggyRoute();
 const path = computed(() => page.url.split('?')[0]);
 const isAdmin = computed(() => Boolean(page.props.auth.user?.is_admin));
 const labeled = computed(() => props.variant === 'drawer');
@@ -43,7 +42,7 @@ const logout = () => {
         return;
     }
     router.flushAll();
-    logoutForm.post(route('logout'));
+    logoutForm.post(logoutRoute.url());
     onNavigate();
 };
 
@@ -65,21 +64,21 @@ const accountIcons: Record<string, Component> = {
 type NavLink = { href: string; label: string; icon: Component; match: string };
 
 const primaryLinks = computed((): NavLink[] =>
-    primaryNavItems(route, { isAdmin: isAdmin.value }).map((link) => ({
+    primaryNavItems({ isAdmin: isAdmin.value }).map((link) => ({
         ...link,
         icon: primaryIcons[link.match],
     })),
 );
 
 const preferenceLinks = computed((): NavLink[] =>
-    preferencesNavItems(route).map((link) => ({
+    preferencesNavItems().map((link) => ({
         ...link,
         icon: preferenceIcons[link.match],
     })),
 );
 
 const accountLinks = computed((): NavLink[] =>
-    accountNavItems(route).map((link) => ({
+    accountNavItems().map((link) => ({
         ...link,
         icon: accountIcons[link.match],
     })),
@@ -88,7 +87,7 @@ const accountLinks = computed((): NavLink[] =>
 
 <template>
     <Link
-        :href="route('dashboard')"
+        :href="dashboard.url()"
         class="mb-6 font-bold tracking-wide"
         :class="labeled ? 'self-start px-3 text-base' : 'text-sm'"
         aria-label="OVRLOAD home"

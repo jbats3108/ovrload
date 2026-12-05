@@ -9,8 +9,6 @@ import {
 } from '@/shared/lib/appNav';
 import { describe, expect, it } from 'vitest';
 
-const route = (name: string) => `/${name}`;
-
 describe('isPathActive', () => {
     it('matches exact paths and nested routes', () => {
         expect(isPathActive('/dashboard', '/dashboard')).toBe(true);
@@ -38,38 +36,41 @@ describe('isAccountActive', () => {
 
 describe('primaryNavItems', () => {
     it('includes admin link when user is admin', () => {
-        const links = primaryNavItems(route, { isAdmin: true });
+        const links = primaryNavItems({ isAdmin: true });
         expect(links.map((link) => link.label)).toEqual(['Dashboard', 'History', 'Admin']);
+        expect(links.map((link) => link.href)).toEqual(['/dashboard', '/history', '/admin']);
     });
 
     it('omits admin link for non-admin users', () => {
-        const links = primaryNavItems(route, { isAdmin: false });
+        const links = primaryNavItems({ isAdmin: false });
         expect(links.map((link) => link.label)).toEqual(['Dashboard', 'History']);
     });
 });
 
 describe('preferencesNavItems', () => {
     it('returns the preference links', () => {
-        const links = preferencesNavItems(route);
+        const links = preferencesNavItems();
         expect(links.map((link) => link.label)).toEqual(['Training', 'Appearance']);
+        expect(links.map((link) => link.href)).toEqual(['/settings/training', '/settings/appearance']);
     });
 });
 
 describe('accountNavItems', () => {
     it('returns the account links', () => {
-        const links = accountNavItems(route);
+        const links = accountNavItems();
         expect(links.map((link) => link.label)).toEqual(['Profile']);
+        expect(links.map((link) => link.href)).toEqual(['/settings/profile']);
     });
 });
 
 describe('mobileNavItems', () => {
     it('places admin last for admins', () => {
-        const links = mobileNavItems(route, { isAdmin: true });
+        const links = mobileNavItems({ isAdmin: true });
         expect(links.map((link) => link.label)).toEqual(['Dashboard', 'History', 'Preferences', 'Account', 'Admin']);
     });
 
     it('returns four tabs for regular users', () => {
-        const links = mobileNavItems(route, { isAdmin: false });
+        const links = mobileNavItems({ isAdmin: false });
         expect(links.map((link) => link.label)).toEqual(['Dashboard', 'History', 'Preferences', 'Account']);
     });
 });

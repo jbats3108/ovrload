@@ -23,7 +23,7 @@ describe('PublicSiteHeader', () => {
         });
 
         const hrefs = wrapper.findAll('a').map((a) => a.attributes('href'));
-        expect(hrefs).toContain('/home');
+        expect(hrefs).toContain('/');
         expect(hrefs).toContain('/login');
         expect(hrefs).toContain('/about');
         expect(hrefs).toContain('/beta-tester-faqs');
@@ -55,7 +55,7 @@ describe('PublicSiteHeader', () => {
         });
 
         const hrefs = wrapper.findAll('a').map((a) => a.attributes('href'));
-        expect(hrefs).toContain('/home');
+        expect(hrefs).toContain('/');
         expect(hrefs).toContain('/login');
         expect(hrefs).toContain('/about');
         expect(hrefs).toContain('/beta-tester-faqs');

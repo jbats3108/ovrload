@@ -1,3 +1,14 @@
+import { clearParked } from '@/routes/workouts';
+import { destroy as adHocBlocksDestroy } from '@/routes/workouts/ad-hoc-blocks';
+import { store as adHocExercisesStore } from '@/routes/workouts/ad-hoc-exercises';
+import { later as blocksLater, skipRest as blocksSkipRest, skipRound as blocksSkipRound } from '@/routes/workouts/blocks';
+import {
+    complete as setsComplete,
+    demoteDropset as setsDemoteDropset,
+    promoteDropset as setsPromoteDropset,
+    remove as setsRemove,
+} from '@/routes/workouts/sets';
+import { add as workingSetsAdd } from '@/routes/workouts/working-sets';
 import type { CompleteSetPayload } from '@/workouts/lib/playerSetLog';
 import { router, type InertiaForm } from '@inertiajs/vue3';
 import type { Ref } from 'vue';
@@ -53,7 +64,7 @@ export function postCompleteSet(
     payload: CompleteSetPayload,
     options: Pick<SessionMutationOptions, 'onSuccess' | 'onError'> = {},
 ): void {
-    form.transform(() => payload).post(route('workouts.sets.complete', { workout: workoutId, set: setId }), {
+    form.transform(() => payload).post(setsComplete.url({ workout: workoutId, set: setId }), {
         ...visitOptions,
         onSuccess: options.onSuccess,
         onError: options.onError,
@@ -72,7 +83,7 @@ export function promoteToDropset(
     }
 
     router.post(
-        route('workouts.sets.promote-dropset', { workout: workoutId, set: setId }),
+        setsPromoteDropset.url({ workout: workoutId, set: setId }),
         { segments },
         {
             ...visitOptions,
@@ -89,7 +100,7 @@ export function demoteFromDropset(workoutId: string, setId: number, options: Ses
     }
 
     router.post(
-        route('workouts.sets.demote-dropset', { workout: workoutId, set: setId }),
+        setsDemoteDropset.url({ workout: workoutId, set: setId }),
         {},
         {
             ...visitOptions,
@@ -106,7 +117,7 @@ export function addWorkingSet(workoutId: string, blockId: number, options: Sessi
     }
 
     router.post(
-        route('workouts.working-sets.add', [workoutId, blockId]),
+        workingSetsAdd.url([workoutId, blockId]),
         {},
         {
             ...visitOptions,
@@ -122,7 +133,7 @@ export function removeWorkingSet(workoutId: string, setId: number, options: Sess
         return;
     }
 
-    router.delete(route('workouts.sets.remove', [workoutId, setId]), {
+    router.delete(setsRemove.url([workoutId, setId]), {
         ...visitOptions,
         onSuccess: options.onSuccess,
         onFinish: () => finishMutation(options),
@@ -136,7 +147,7 @@ export function addAdHocExercise(workoutId: string, exerciseId: number, options:
     }
 
     router.post(
-        route('workouts.ad-hoc-exercises.store', workoutId),
+        adHocExercisesStore.url(workoutId),
         { exercise_id: exerciseId },
         {
             ...visitOptions,
@@ -152,7 +163,7 @@ export function removeAdHocBlock(workoutId: string, blockId: number, options: Se
         return;
     }
 
-    router.delete(route('workouts.ad-hoc-blocks.destroy', [workoutId, blockId]), {
+    router.delete(adHocBlocksDestroy.url([workoutId, blockId]), {
         ...visitOptions,
         onSuccess: options.onSuccess,
         onFinish: () => finishMutation(options),
@@ -166,7 +177,7 @@ export function skipRestOfBlock(workoutId: string, blockId: number, options: Ses
     }
 
     router.post(
-        route('workouts.blocks.skip-rest', [workoutId, blockId]),
+        blocksSkipRest.url([workoutId, blockId]),
         {},
         {
             ...visitOptions,
@@ -183,7 +194,7 @@ export function skipRound(workoutId: string, blockId: number, roundIndex: number
     }
 
     router.post(
-        route('workouts.blocks.skip-round', [workoutId, blockId]),
+        blocksSkipRound.url([workoutId, blockId]),
         { round_index: roundIndex },
         {
             ...visitOptions,
@@ -201,7 +212,7 @@ export function parkBlockForLater(workoutId: string, blockId: number, options: S
     }
 
     router.post(
-        route('workouts.blocks.later', [workoutId, blockId]),
+        blocksLater.url([workoutId, blockId]),
         {},
         {
             ...visitOptions,
@@ -222,7 +233,7 @@ export function clearParkedBlocks(workoutId: string, options: SessionMutationOpt
         let failed = false;
 
         router.post(
-            route('workouts.clear-parked', workoutId),
+            clearParked.url(workoutId),
             {},
             {
                 ...visitOptions,

@@ -2,6 +2,7 @@
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link } from '@inertiajs/vue3';
+import { create as historyCreate } from '@/routes/history';
 
 defineProps<{
     routines: { slug: string; name: string }[];
@@ -25,7 +26,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 
             <ul v-if="routines.length" class="divide-y divide-border rounded-xl border border-border">
                 <li v-for="routine in routines" :key="routine.slug">
-                    <Link :href="route('history.create', routine.slug)" class="block px-4 py-3 font-medium transition-colors hover:bg-card">
+                    <Link :href="historyCreate.url(routine.slug)" class="block px-4 py-3 font-medium transition-colors hover:bg-card">
                         {{ routine.name }}
                     </Link>
                 </li>

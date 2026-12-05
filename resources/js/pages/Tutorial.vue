@@ -4,6 +4,10 @@ import PublicSiteHeader from '@/components/PublicSiteHeader.vue';
 import TutorialShot from '@/components/TutorialShot.vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import { dashboard, inviteRequest, login } from '@/routes';
+import { index as historyIndex } from '@/routes/history';
+import { create as routinesCreate } from '@/routes/routines';
+import { edit as trainingEdit } from '@/routes/training';
 
 const page = usePage();
 const isSignedIn = computed(() => Boolean(page.props.auth.user));
@@ -100,7 +104,7 @@ const toc = [
                     caption="Dashboard: routines, Start / Deload, and (on a phone) the bottom tabs."
                 />
                 <p v-if="isSignedIn">
-                    <Link :href="route('dashboard')" class="font-medium text-primary underline-offset-2 hover:underline">Open your dashboard</Link>
+                    <Link :href="dashboard.url()" class="font-medium text-primary underline-offset-2 hover:underline">Open your dashboard</Link>
                 </p>
             </section>
 
@@ -123,7 +127,7 @@ const toc = [
                     Training defaults.
                 </p>
                 <p v-if="isSignedIn">
-                    <Link :href="route('training.edit')" class="font-medium text-primary underline-offset-2 hover:underline">Open Preferences</Link>
+                    <Link :href="trainingEdit.url()" class="font-medium text-primary underline-offset-2 hover:underline">Open Preferences</Link>
                 </p>
             </section>
 
@@ -177,7 +181,7 @@ const toc = [
                     caption="Preferences: choose a default, manage custom profiles, and review OVRLOAD preset Profile Details."
                 />
                 <p v-if="isSignedIn">
-                    <Link :href="route('training.edit')" class="font-medium text-primary underline-offset-2 hover:underline">
+                    <Link :href="trainingEdit.url()" class="font-medium text-primary underline-offset-2 hover:underline">
                         Manage exercise profiles
                     </Link>
                 </p>
@@ -216,7 +220,7 @@ const toc = [
                     caption="Editor: Routine settings holds Progression style and Deload; supersets show A/B with Swap A↔B; singles offer Reps/Time; Target and Floor appear when you choose Customise on rep-based work."
                 />
                 <p v-if="isSignedIn">
-                    <Link :href="route('routines.create')" class="font-medium text-primary underline-offset-2 hover:underline">Create a routine</Link>
+                    <Link :href="routinesCreate.url()" class="font-medium text-primary underline-offset-2 hover:underline">Create a routine</Link>
                 </p>
             </section>
 
@@ -410,8 +414,8 @@ const toc = [
                     caption="History: finished sessions. Add historical if you trained without the phone."
                 />
                 <p v-if="isSignedIn" class="flex flex-wrap gap-x-4 gap-y-2">
-                    <Link :href="route('history.index')" class="font-medium text-primary underline-offset-2 hover:underline">Open History</Link>
-                    <Link :href="route('dashboard')" class="font-medium text-primary underline-offset-2 hover:underline">Back to Dashboard</Link>
+                    <Link :href="historyIndex.url()" class="font-medium text-primary underline-offset-2 hover:underline">Open History</Link>
+                    <Link :href="dashboard.url()" class="font-medium text-primary underline-offset-2 hover:underline">Back to Dashboard</Link>
                 </p>
             </section>
 
@@ -469,19 +473,19 @@ const toc = [
                     <p class="mt-2 text-sm text-foreground/90 sm:text-base">Jump into the app and try the loop once.</p>
                     <p class="mt-5 flex flex-wrap gap-3">
                         <Link
-                            :href="route('dashboard')"
+                            :href="dashboard.url()"
                             class="inline-flex rounded-md bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
                         >
                             Dashboard
                         </Link>
                         <Link
-                            :href="route('training.edit')"
+                            :href="trainingEdit.url()"
                             class="inline-flex rounded-md border border-primary px-6 py-3 text-sm font-semibold text-primary transition-opacity hover:opacity-90"
                         >
                             Preferences
                         </Link>
                         <Link
-                            :href="route('routines.create')"
+                            :href="routinesCreate.url()"
                             class="inline-flex rounded-md border border-primary px-6 py-3 text-sm font-semibold text-primary transition-opacity hover:opacity-90"
                         >
                             Create a routine
@@ -494,13 +498,13 @@ const toc = [
                     </p>
                     <p class="mt-5 flex flex-wrap gap-3">
                         <Link
-                            :href="route('invite-request')"
+                            :href="inviteRequest.url()"
                             class="inline-flex rounded-md bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
                         >
                             Request an invite
                         </Link>
                         <Link
-                            :href="route('login')"
+                            :href="login.url()"
                             class="inline-flex rounded-md border border-primary px-6 py-3 text-sm font-semibold text-primary transition-opacity hover:opacity-90"
                         >
                             Log in

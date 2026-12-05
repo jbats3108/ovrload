@@ -3,6 +3,7 @@ import BrandCopy from '@/components/BrandCopy.vue';
 import BrandName from '@/components/BrandName.vue';
 import PublicSiteHeader from '@/components/PublicSiteHeader.vue';
 import { Head, Link } from '@inertiajs/vue3';
+import { about, feedback, inviteRequest, privacy, tutorial } from '@/routes';
 
 const backlogItems = [
     {
@@ -107,7 +108,7 @@ function recentlyAdded(item: (typeof backlogItems)[number]): boolean {
                 <p>
                     From this page you can read FAQs, see what’s on the backlog, submit feedback, and request an invite if you want to join up. For
                     the longer story of why it exists, see
-                    <Link :href="route('about')" class="font-medium text-primary underline-offset-2 hover:underline">About</Link>
+                    <Link :href="about.url()" class="font-medium text-primary underline-offset-2 hover:underline">About</Link>
                     .
                 </p>
             </div>
@@ -154,7 +155,7 @@ function recentlyAdded(item: (typeof backlogItems)[number]): boolean {
                         </ul>
                         <p>
                             I’m a software engineer who lifts, not a personal trainer — so the app stays in that lane. More on why I built it on
-                            <Link :href="route('about')" class="font-medium text-primary underline-offset-2 hover:underline">About</Link>
+                            <Link :href="about.url()" class="font-medium text-primary underline-offset-2 hover:underline">About</Link>
                             .
                         </p>
                     </div>
@@ -224,7 +225,7 @@ function recentlyAdded(item: (typeof backlogItems)[number]): boolean {
                     <div class="mt-2 space-y-3 text-muted-foreground">
                         <p>
                             Read the
-                            <Link :href="route('tutorial')" class="font-medium text-primary underline-offset-2 hover:underline">tutorial</Link>
+                            <Link :href="tutorial.url()" class="font-medium text-primary underline-offset-2 hover:underline">tutorial</Link>
                             — Preferences, Account, routines, Play, and what happens after you finish. Launched 15 August 2026.
                         </p>
                     </div>
@@ -255,7 +256,7 @@ function recentlyAdded(item: (typeof backlogItems)[number]): boolean {
                         </ul>
                         <p>
                             More detail is in the
-                            <Link :href="`${route('tutorial')}#install`" class="font-medium text-primary underline-offset-2 hover:underline">
+                            <Link :href="`${tutorial.url()}#install`" class="font-medium text-primary underline-offset-2 hover:underline">
                                 tutorial
                             </Link>
                             .
@@ -268,7 +269,7 @@ function recentlyAdded(item: (typeof backlogItems)[number]): boolean {
                     <div class="mt-2 space-y-3 text-muted-foreground">
                         <p>
                             See the
-                            <Link :href="route('privacy')" class="font-medium text-primary underline-offset-2 hover:underline">privacy policy</Link>.
+                            <Link :href="privacy.url()" class="font-medium text-primary underline-offset-2 hover:underline">privacy policy</Link>.
                         </p>
                     </div>
                 </article>
@@ -282,7 +283,7 @@ function recentlyAdded(item: (typeof backlogItems)[number]): boolean {
                 </p>
                 <p class="mt-5">
                     <Link
-                        :href="route('invite-request')"
+                        :href="inviteRequest.url()"
                         class="inline-flex rounded-md bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
                     >
                         Request an invite
@@ -324,7 +325,7 @@ function recentlyAdded(item: (typeof backlogItems)[number]): boolean {
                 </p>
                 <p class="mt-5">
                     <Link
-                        :href="route('feedback')"
+                        :href="feedback.url()"
                         class="inline-flex rounded-md bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
                     >
                         Submit feedback

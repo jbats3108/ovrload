@@ -8,6 +8,7 @@ import { confirmDialog } from '@/shared/lib/confirmDialog';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
+import { resend as invitesResend, revoke as invitesRevoke, store as invitesStore } from '@/routes/admin/invites';
 
 defineProps<{
     invites: InviteRow[];
@@ -32,7 +33,7 @@ const form = useForm({
 });
 
 const submit = () => {
-    form.post(route('admin.invites.store'), {
+    form.post(invitesStore.url(), {
         preserveScroll: true,
         onSuccess: () => form.reset('email', 'note'),
     });
@@ -50,7 +51,7 @@ const resend = (id: number) => {
     if (mutating.value) return;
     mutating.value = true;
     router.post(
-        route('admin.invites.resend', id),
+        invitesResend.url(id),
         {},
         {
             preserveScroll: true,
@@ -71,7 +72,7 @@ const revoke = async (id: number) => {
     if (!ok) return;
     mutating.value = true;
     router.post(
-        route('admin.invites.revoke', id),
+        invitesRevoke.url(id),
         {},
         {
             preserveScroll: true,

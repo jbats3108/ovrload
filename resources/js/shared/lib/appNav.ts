@@ -1,4 +1,8 @@
-export type ZiggyRouteFn = (name: string, params?: Record<string, unknown>, absolute?: boolean) => string;
+import { appearance, dashboard } from '@/routes';
+import { index as adminIndex } from '@/routes/admin';
+import { index as historyIndex } from '@/routes/history';
+import { edit as profileEdit } from '@/routes/profile';
+import { edit as trainingEdit } from '@/routes/training';
 
 export type AppNavLink = {
     href: string;
@@ -18,39 +22,39 @@ export function isAccountActive(path: string): boolean {
     return isPathActive(path, '/settings/profile');
 }
 
-export function primaryNavItems(route: ZiggyRouteFn, { isAdmin }: { isAdmin: boolean }): AppNavLink[] {
+export function primaryNavItems({ isAdmin }: { isAdmin: boolean }): AppNavLink[] {
     const links: AppNavLink[] = [
-        { href: route('dashboard'), label: 'Dashboard', match: '/dashboard' },
-        { href: route('history.index'), label: 'History', match: '/history' },
+        { href: dashboard.url(), label: 'Dashboard', match: '/dashboard' },
+        { href: historyIndex.url(), label: 'History', match: '/history' },
     ];
 
     if (isAdmin) {
-        links.push({ href: route('admin.index'), label: 'Admin', match: '/admin' });
+        links.push({ href: adminIndex.url(), label: 'Admin', match: '/admin' });
     }
 
     return links;
 }
 
-export function preferencesNavItems(route: ZiggyRouteFn): AppNavLink[] {
+export function preferencesNavItems(): AppNavLink[] {
     return [
-        { href: route('training.edit'), label: 'Training', match: '/settings/training' },
-        { href: route('appearance'), label: 'Appearance', match: '/settings/appearance' },
+        { href: trainingEdit.url(), label: 'Training', match: '/settings/training' },
+        { href: appearance.url(), label: 'Appearance', match: '/settings/appearance' },
     ];
 }
 
-export function accountNavItems(route: ZiggyRouteFn): AppNavLink[] {
-    return [{ href: route('profile.edit'), label: 'Profile', match: '/settings/profile' }];
+export function accountNavItems(): AppNavLink[] {
+    return [{ href: profileEdit.url(), label: 'Profile', match: '/settings/profile' }];
 }
 
-export function mobileNavItems(route: ZiggyRouteFn, { isAdmin }: { isAdmin: boolean }): AppNavLink[] {
+export function mobileNavItems({ isAdmin }: { isAdmin: boolean }): AppNavLink[] {
     const items: AppNavLink[] = [
-        ...primaryNavItems(route, { isAdmin: false }),
-        { href: route('training.edit'), label: 'Preferences', match: '/settings/training' },
-        { href: route('profile.edit'), label: 'Account', match: '/settings/profile' },
+        ...primaryNavItems({ isAdmin: false }),
+        { href: trainingEdit.url(), label: 'Preferences', match: '/settings/training' },
+        { href: profileEdit.url(), label: 'Account', match: '/settings/profile' },
     ];
 
     if (isAdmin) {
-        items.push({ href: route('admin.index'), label: 'Admin', match: '/admin' });
+        items.push({ href: adminIndex.url(), label: 'Admin', match: '/admin' });
     }
 
     return items;

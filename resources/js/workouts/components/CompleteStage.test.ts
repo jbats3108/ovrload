@@ -68,6 +68,6 @@ describe('CompleteStage', () => {
         await button!.trigger('click');
         await flushPromises();
 
-        expect(inertiaMocks().routerMocks.post).toHaveBeenCalledWith('/workouts.finish', {}, expect.any(Object));
+        expect(inertiaMocks().routerMocks.post).toHaveBeenCalledWith('/workouts/01TESTWORKOUTULID000000000/finish', {}, expect.any(Object));
     });
 });

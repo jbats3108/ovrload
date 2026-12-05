@@ -8,6 +8,7 @@ import type { ExerciseProfileWarmUpStep } from '@/settings/types';
 import { formatProfileWarmUpSteps } from '@/shared/warmUpStep';
 import { useHttp } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import { store as profilesStore } from '@/routes/exercise-profiles';
 
 const open = defineModel<boolean>('open', { required: true });
 
@@ -62,7 +63,7 @@ const close = () => {
 };
 
 const submit = () => {
-    form.post(route('exercise-profiles.store'), {
+    form.post(profilesStore.url(), {
         onSuccess: (data) => {
             emit('saved', data as ExerciseProfileOption);
             open.value = false;

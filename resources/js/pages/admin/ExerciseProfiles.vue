@@ -13,6 +13,13 @@ import { confirmDialog } from '@/shared/lib/confirmDialog';
 import { formatProfileWarmUpSteps, setEditorWarmUpMode, type WarmUpWeightMode } from '@/shared/warmUpStep';
 import { Head, useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
+import { exerciseProfiles, index as adminIndex } from '@/routes/admin';
+import {
+    deleteMethod as exerciseProfilesDelete,
+    publish as exerciseProfilesPublish,
+    store as exerciseProfilesStore,
+    update as exerciseProfilesUpdate,
+} from '@/routes/admin/exercise-profiles';
 
 type PresetFormData = {
     name: string;
@@ -100,13 +107,13 @@ const removeWarmUpStep = (index: number) => {
 
 const submit = () => {
     if (editingId.value === null) {
-        form.post(route('admin.exercise-profiles.store'), {
+        form.post(exerciseProfilesStore.url(), {
             onSuccess: () => closeDialog(true),
         });
         return;
     }
 
-    form.put(route('admin.exercise-profiles.update', editingId.value), {
+    form.put(exerciseProfilesUpdate.url(editingId.value), {
         onSuccess: () => closeDialog(true),
     });
 };
@@ -127,7 +134,7 @@ const publish = async (profile: AdminExerciseProfile) => {
         return;
     }
 
-    actionForm.post(route('admin.exercise-profiles.publish', profile.id));
+    actionForm.post(exerciseProfilesPublish.url(profile.id));
 };
 
 const remove = async (profile: AdminExerciseProfile) => {
@@ -145,15 +152,15 @@ const remove = async (profile: AdminExerciseProfile) => {
         return;
     }
 
-    actionForm.delete(route('admin.exercise-profiles.delete', profile.id));
+    actionForm.delete(exerciseProfilesDelete.url(profile.id));
 };
 </script>
 
 <template>
     <AppLayout
         :breadcrumbs="[
-            { title: 'Admin', href: route('admin.index') },
-            { title: 'Exercise profiles', href: route('admin.exercise-profiles') },
+            { title: 'Admin', href: adminIndex.url() },
+            { title: 'Exercise profiles', href: exerciseProfiles.url() },
         ]"
     >
         <Head title="Admin · Exercise profiles" />

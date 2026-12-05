@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import { Head, useForm } from '@inertiajs/vue3';
+import { store as passwordStore } from '@/routes/password';
 
 interface Props {
     token: string;
@@ -22,7 +23,7 @@ const form = useForm({
 });
 
 const submit = () => {
-    form.post(route('password.store'), {
+    form.post(passwordStore.url(), {
         onFinish: () => {
             form.reset('password', 'password_confirmation');
         },

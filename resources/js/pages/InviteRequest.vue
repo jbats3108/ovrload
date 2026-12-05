@@ -5,6 +5,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useFlashSuccess } from '@/shared/composables/useFlashSuccess';
 import { Form, Head, Link } from '@inertiajs/vue3';
+import { betaTesterFaqs, privacy } from '@/routes';
+import { store as inviteRequestStore } from '@/routes/invite-request';
 
 const successMessage = useFlashSuccess();
 
@@ -27,7 +29,7 @@ const fieldClass =
             <h1 class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Request an invite</h1>
             <p class="mt-3 text-muted-foreground">
                 Tell me who you are and I’ll send an invite to your email if I can offer a spot. See the
-                <Link :href="route('privacy')" class="font-medium text-primary underline-offset-2 hover:underline">privacy policy</Link>
+                <Link :href="privacy.url()" class="font-medium text-primary underline-offset-2 hover:underline">privacy policy</Link>
                 for how this is stored.
             </p>
 
@@ -36,7 +38,7 @@ const fieldClass =
             </div>
 
             <Form
-                :action="route('invite-request.store')"
+                :action="inviteRequestStore.url()"
                 method="post"
                 class="mt-8 flex flex-col gap-5"
                 #default="{ errors, processing }"
@@ -83,7 +85,7 @@ const fieldClass =
             </Form>
 
             <p class="mt-8 text-sm text-muted-foreground">
-                <Link :href="route('beta-tester-faqs')" class="underline-offset-2 hover:text-foreground hover:underline">← Back to Beta FAQs</Link>
+                <Link :href="betaTesterFaqs.url()" class="underline-offset-2 hover:text-foreground hover:underline">← Back to Beta FAQs</Link>
             </p>
         </main>
     </div>

@@ -6,6 +6,8 @@ import { useHistoryDelete } from '@/workouts/lib/historyMutations';
 import type { HistoryWorkout } from '@/workouts/types';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { Trash2 } from 'lucide-vue-next';
+import { index as historyIndex, show } from '@/routes/history';
+import { pick as createPick } from '@/routes/history/create';
 
 defineProps<{
     history: {
@@ -20,10 +22,10 @@ const { deleteForm, destroy: deleteWorkout } = useHistoryDelete();
 
 const filterByRoutine = (routineSlug: string | null) => {
     if (routineSlug === null) {
-        router.get(route('history.index'));
+        router.get(historyIndex.url());
         return;
     }
-    router.get(route('history.index', { routine: routineSlug }));
+    router.get(historyIndex.url({ query: { routine: routineSlug } }));
 };
 
 const removeWorkout = (workout: HistoryWorkout) => deleteWorkout(workout.id, workout.routine_name);
@@ -41,7 +43,7 @@ const removeWorkout = (workout: HistoryWorkout) => deleteWorkout(workout.id, wor
                 </div>
                 <div class="flex flex-wrap items-end gap-3">
                     <Link
-                        :href="route('history.create.pick')"
+                        :href="createPick.url()"
                         class="rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
                     >
                         Add historical
@@ -65,7 +67,7 @@ const removeWorkout = (workout: HistoryWorkout) => deleteWorkout(workout.id, wor
             <ul v-if="history.workouts.length" class="divide-y divide-border rounded-xl border border-border">
                 <li v-for="workout in history.workouts" :key="workout.id" class="flex items-center">
                     <Link
-                        :href="route('history.show', workout.id)"
+                        :href="show.url(workout.id)"
                         class="flex min-w-0 flex-1 items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-card"
                     >
                         <div>

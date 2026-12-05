@@ -8,6 +8,9 @@ import ExerciseProfilesSection from '@/settings/components/ExerciseProfilesSecti
 import type { ExerciseProfilePage, PlateProfile, WarmUpDefaultsScope, WarmUpStep } from '@/settings/types';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import { tutorial } from '@/routes';
+import { update as trainingUpdate } from '@/routes/training';
+import { update as trainingPlatesUpdate } from '@/routes/training/plates';
 
 const props = defineProps<{
     warm_up_steps_default: WarmUpStep[];
@@ -46,7 +49,7 @@ const plateForm = useForm({
 });
 
 const submit = () => {
-    form.put(route('training.update'));
+    form.put(trainingUpdate.url());
 };
 
 const addBar = () => {
@@ -72,7 +75,7 @@ const removePlate = (index: number) => {
 };
 
 const savePlates = () => {
-    plateForm.put(route('training.plates.update'));
+    plateForm.put(trainingPlatesUpdate.url());
 };
 </script>
 
@@ -83,7 +86,7 @@ const savePlates = () => {
         <SettingsLayout section="Preferences">
             <div class="w-full space-y-10">
                 <p class="text-sm text-muted-foreground">
-                    <Link :href="route('tutorial')" class="font-medium text-primary underline-offset-2 hover:underline">Read the tutorial</Link>
+                    <Link :href="tutorial.url()" class="font-medium text-primary underline-offset-2 hover:underline">Read the tutorial</Link>
                     for how these defaults feed into routines and Play.
                 </p>
 

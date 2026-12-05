@@ -1,4 +1,5 @@
 import { gramsToKg, type PlateLoadResult } from '@/lib/plateCalculator';
+import { dashboard as dashboardRoute } from '@/routes';
 import type { EquipmentOption, ExerciseOption, MuscleGroupOption } from '@/routines/types';
 import { confirmDialog } from '@/shared/lib/confirmDialog';
 import { hapticConfirm, hapticTap } from '@/shared/lib/haptics';
@@ -601,7 +602,7 @@ export function createWorkoutPlayer(props: PlayWorkoutProps) {
             }
         }
         leaveConfirmed.value = true;
-        router.visit(route('dashboard'));
+        router.visit(dashboardRoute.url());
     };
 
     const canQuickConfirm = computed(() => {
