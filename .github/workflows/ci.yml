@@ -24,7 +24,7 @@ jobs:
     name: quality
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           # Required so auto-commit can push back to the PR branch.
           # Always use GITHUB_TOKEN for fetch — a stale CI_PUSH_TOKEN PAT would
@@ -85,7 +85,7 @@ jobs:
     timeout-minutes: 25
     needs: quality
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           # Prefer branch tip so we pick up any quality auto-commit from the previous job.
           ref: ${{ github.head_ref || github.ref_name }}
