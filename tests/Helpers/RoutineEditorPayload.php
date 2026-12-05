@@ -27,6 +27,8 @@ final class RoutineEditorPayload
             'deload_exercise_id' => $overrides['deload_exercise_id'] ?? null,
             'deload_working_weight_kg' => $overrides['deload_working_weight_kg'] ?? null,
             'deload_note' => $overrides['deload_note'] ?? null,
+            'deload_weight_factor' => $overrides['deload_weight_factor'] ?? null,
+            'deload_reps_factor' => $overrides['deload_reps_factor'] ?? null,
         ];
 
         $exercises = $overrides['exercises'] ?? [$exercise];

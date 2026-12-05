@@ -4,11 +4,9 @@ namespace App\Routines\Services;
 
 use App\ExerciseProfiles\Models\ExerciseProfile;
 use App\ExerciseProfiles\Support\ExerciseProfileAssignment;
-use App\Exercises\Models\Exercise;
 use App\Routines\Data\Editor\SyncBlockExerciseData;
-use App\Routines\Models\RoutineBlock;
-use App\Routines\Models\RoutineBlockExercise;
 use App\Routines\Support\RoutineBlockShape;
+use App\Routines\Support\RoutineReferenceSet;
 use App\Shared\Enums\PrescriptionMode;
 use App\Users\Models\User;
 use InvalidArgumentException;
@@ -19,16 +17,21 @@ final readonly class RoutineBlockExerciseWriter
         private RoutineBlockProfileGuard $profiles,
     ) {}
 
-    public function create(
+    /**
+     * Validate the exercise and build its `routine_block_exercises` row.
+     *
+     * @return array<string, mixed>
+     */
+    public function forStorage(
         User $user,
-        RoutineBlock $block,
         SyncBlockExerciseData $exerciseData,
         int $position,
         bool $isSuperset,
         bool $isCircuit,
         ?ExerciseProfile $sharedProfile,
-    ): void {
-        Exercise::assertAvailableFor($user, $exerciseData->exerciseId);
+        RoutineReferenceSet $references,
+    ): array {
+        $references->assertExerciseAvailable($exerciseData->exerciseId);
 
         if ($isCircuit) {
             RoutineBlockShape::assertCircuitExercise($exerciseData);
@@ -48,11 +51,11 @@ final readonly class RoutineBlockExerciseWriter
             throw new InvalidArgumentException('Rep-based exercises require prescribed reps of at least 1.');
         }
 
-        $exerciseProfile = $isCircuit ? null : $this->profiles->profileFromId($user, $exerciseData->exerciseProfileId);
+        $exerciseProfile = $isCircuit ? null : $this->profiles->profileFromId($user, $exerciseData->exerciseProfileId, $references);
         $this->profiles->assertExerciseProfileNotTampered($exerciseProfile, $exerciseData, $isSuperset);
 
         if ($exerciseData->deloadExerciseId !== null) {
-            Exercise::assertAvailableFor($user, $exerciseData->deloadExerciseId);
+            $references->assertExerciseAvailable($exerciseData->deloadExerciseId);
         }
 
         $usesSupersetFingerprint = $isSuperset || $sharedProfile === null;
@@ -70,13 +73,12 @@ final readonly class RoutineBlockExerciseWriter
             $exerciseFingerprint,
         );
 
-        RoutineBlockExercise::create([
-            'routine_block_id' => $block->id,
+        return [
             'exercise_profile_id' => $exerciseProfile?->id,
             'exercise_profile_fingerprint' => $storedExerciseFingerprint,
             'exercise_id' => $exerciseData->exerciseId,
             'position' => $position,
-            'prescription_mode' => $exerciseData->prescriptionMode,
+            'prescription_mode' => $exerciseData->prescriptionMode->value,
             'prescribed_duration_seconds' => $exerciseData->prescriptionMode === PrescriptionMode::Duration
                 ? $exerciseData->prescribedDurationSeconds
                 : null,
@@ -105,7 +107,7 @@ final readonly class RoutineBlockExerciseWriter
                 : $exerciseData->progressionTarget,
             'deload_weight_factor' => $this->deloadWeightFactorForStorage($exerciseProfile, $exerciseData),
             'deload_reps_factor' => $this->deloadRepsFactorForStorage($exerciseProfile, $exerciseData),
-        ]);
+        ];
     }
 
     private function deloadWeightFactorForStorage(?ExerciseProfile $exerciseProfile, SyncBlockExerciseData $exerciseData): float

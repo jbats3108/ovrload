@@ -8,6 +8,7 @@ use App\ExerciseProfiles\Support\ExerciseProfileAssignment;
 use App\Routines\Data\Editor\SyncBlockExerciseData;
 use App\Routines\Data\Editor\SyncRoutineBlockData;
 use App\Routines\Data\Editor\SyncWarmUpStepData;
+use App\Routines\Support\RoutineReferenceSet;
 use App\Shared\Support\WarmUpStepSupport;
 use App\Users\Models\User;
 use InvalidArgumentException;
@@ -18,13 +19,13 @@ final readonly class RoutineBlockProfileGuard
         private ExerciseProfileService $exerciseProfiles,
     ) {}
 
-    public function profileFromId(User $user, ?int $profileId): ?ExerciseProfile
+    public function profileFromId(User $user, ?int $profileId, RoutineReferenceSet $references): ?ExerciseProfile
     {
         if ($profileId === null) {
             return null;
         }
 
-        $profile = ExerciseProfile::query()->findOrFail($profileId);
+        $profile = $references->profileOrFail($profileId);
         $this->exerciseProfiles->assertAssignable($user, $profile);
 
         return $profile;
@@ -39,12 +40,13 @@ final readonly class RoutineBlockProfileGuard
         array $exercises,
         bool $isSuperset,
         bool $isCircuit,
+        RoutineReferenceSet $references,
     ): ?ExerciseProfile {
         if ($isCircuit) {
             return null;
         }
 
-        $sharedProfile = $this->profileFromId($user, $blockData->sharedProfileId);
+        $sharedProfile = $this->profileFromId($user, $blockData->sharedProfileId, $references);
 
         if (! $isSuperset) {
             /** @var SyncBlockExerciseData $single */
