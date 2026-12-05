@@ -33,10 +33,6 @@ describe('createWorkoutPlayer', () => {
         vi.spyOn(haptics, 'hapticTap').mockImplementation(() => {});
         vi.spyOn(haptics, 'hapticConfirm').mockImplementation(() => {});
         vi.spyOn(confirmDialog, 'confirmDialog').mockResolvedValue(true);
-        vi.stubGlobal(
-            'route',
-            vi.fn((name: string, _params?: unknown) => `/${String(name)}`),
-        );
         Object.defineProperty(navigator, 'wakeLock', {
             configurable: true,
             value: { request: vi.fn().mockRejectedValue(new Error('unsupported')) },

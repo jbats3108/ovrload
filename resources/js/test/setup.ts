@@ -77,8 +77,3 @@ vi.mock('@inertiajs/vue3', () => ({
 }));
 
 (globalThis as typeof globalThis & { __inertiaMocks: typeof inertia }).__inertiaMocks = inertia;
-
-vi.stubGlobal(
-    'route',
-    vi.fn((name: string, _params?: unknown) => `/${String(name)}`),
-);

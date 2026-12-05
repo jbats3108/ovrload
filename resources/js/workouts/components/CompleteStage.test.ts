@@ -37,10 +37,6 @@ describe('CompleteStage', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         vi.stubGlobal(
-            'route',
-            vi.fn((name: string) => `/${String(name)}`),
-        );
-        vi.stubGlobal(
             'confirm',
             vi.fn(() => true),
         );

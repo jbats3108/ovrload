@@ -1,12 +1,9 @@
 import PublicSiteHeader from '@/components/PublicSiteHeader.vue';
 import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 describe('PublicSiteHeader', () => {
     it('links to home, login, about, beta FAQs, and privacy', () => {
-        const route = vi.fn((name: string) => `/${name}`);
-        vi.stubGlobal('route', route);
-
         const wrapper = mount(PublicSiteHeader, {
             global: {
                 stubs: {
@@ -15,9 +12,6 @@ describe('PublicSiteHeader', () => {
                         props: ['href'],
                         template: '<a :href="href"><slot /></a>',
                     },
-                },
-                mocks: {
-                    route,
                 },
             },
         });
@@ -35,9 +29,6 @@ describe('PublicSiteHeader', () => {
     });
 
     it('omits the current page from the nav', () => {
-        const route = vi.fn((name: string) => `/${name}`);
-        vi.stubGlobal('route', route);
-
         const wrapper = mount(PublicSiteHeader, {
             props: { current: 'privacy' },
             global: {
@@ -47,9 +38,6 @@ describe('PublicSiteHeader', () => {
                         props: ['href'],
                         template: '<a :href="href"><slot /></a>',
                     },
-                },
-                mocks: {
-                    route,
                 },
             },
         });
@@ -64,9 +52,6 @@ describe('PublicSiteHeader', () => {
     });
 
     it('omits log in on the home page', () => {
-        const route = vi.fn((name: string) => `/${name}`);
-        vi.stubGlobal('route', route);
-
         const wrapper = mount(PublicSiteHeader, {
             props: { current: 'home' },
             global: {
@@ -76,9 +61,6 @@ describe('PublicSiteHeader', () => {
                         props: ['href'],
                         template: '<a :href="href"><slot /></a>',
                     },
-                },
-                mocks: {
-                    route,
                 },
             },
         });
