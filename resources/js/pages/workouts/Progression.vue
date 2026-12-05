@@ -4,6 +4,7 @@ import { formatGramsToKg } from '@/lib/plateCalculator';
 import type { Bump, UndoBump } from '@/workouts/types';
 import { Head, useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
+import { apply as progressionApply, skip as progressionSkip } from '@/routes/workouts/progression';
 
 const props = defineProps<{
     progression: {
@@ -47,14 +48,14 @@ const confirm = () => {
     form.transform(() => ({
         ...(selectedBumps.value.length > 0 ? { routine_block_exercise_ids: selectedBumps.value } : {}),
         ...(selectedUndos.value.length > 0 ? { undo_bump_record_ids: selectedUndos.value } : {}),
-    })).post(route('workouts.progression.apply', props.progression.workout_id));
+    })).post(progressionApply.url(props.progression.workout_id));
 };
 
 const skip = () => {
     if (busy.value) {
         return;
     }
-    skipForm.post(route('workouts.progression.skip', props.progression.workout_id));
+    skipForm.post(progressionSkip.url(props.progression.workout_id));
 };
 </script>
 

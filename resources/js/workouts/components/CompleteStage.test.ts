@@ -37,10 +37,6 @@ describe('CompleteStage', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         vi.stubGlobal(
-            'route',
-            vi.fn((name: string) => `/${String(name)}`),
-        );
-        vi.stubGlobal(
             'confirm',
             vi.fn(() => true),
         );
@@ -68,6 +64,6 @@ describe('CompleteStage', () => {
         await button!.trigger('click');
         await flushPromises();
 
-        expect(inertiaMocks().routerMocks.post).toHaveBeenCalledWith('/workouts.finish', {}, expect.any(Object));
+        expect(inertiaMocks().routerMocks.post).toHaveBeenCalledWith('/workouts/01TESTWORKOUTULID000000000/finish', {}, expect.any(Object));
     });
 });

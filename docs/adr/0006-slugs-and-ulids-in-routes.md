@@ -121,7 +121,7 @@ Estimated total: **~5–6 hours** (migrations, binding, DTOs, frontend, tests).
 
 11. **TypeScript types** — routine `slug`, workout `id: string` (ULID).
 
-12. Regenerate Ziggy (`php artisan ziggy:generate`) if needed locally.
+12. Regenerate Wayfinder (`php artisan wayfinder:generate --with-form`) if needed locally.
 
 ### Phase 5 — Tests (~1.5 hr)
 

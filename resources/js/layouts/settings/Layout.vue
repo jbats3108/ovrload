@@ -2,7 +2,7 @@
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { useZiggyRoute } from '@/shared/composables/useZiggyRoute';
+import { logout as logoutRoute } from '@/routes';
 import { accountNavItems, isPathActive, preferencesNavItems } from '@/shared/lib/appNav';
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
@@ -13,10 +13,9 @@ interface Props {
 
 const props = defineProps<Props>();
 const page = usePage();
-const route = useZiggyRoute();
 const logoutForm = useForm({});
 
-const sectionNavItems = computed(() => (props.section === 'Preferences' ? preferencesNavItems(route) : accountNavItems(route)));
+const sectionNavItems = computed(() => (props.section === 'Preferences' ? preferencesNavItems() : accountNavItems()));
 const sectionDescription = computed(() =>
     props.section === 'Preferences' ? 'Customize how workouts and the app work' : 'Manage your profile, password, and account data',
 );
@@ -28,7 +27,7 @@ const logout = () => {
         return;
     }
     router.flushAll();
-    logoutForm.post(route('logout'));
+    logoutForm.post(logoutRoute.url());
 };
 </script>
 

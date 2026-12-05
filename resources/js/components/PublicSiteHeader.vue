@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import BrandName from '@/components/BrandName.vue';
 import DarkModeToggle from '@/components/DarkModeToggle.vue';
+import { about, betaTesterFaqs, home, login, privacy } from '@/routes';
 import { Link } from '@inertiajs/vue3';
 
 type PublicPage = 'home' | 'login' | 'about' | 'beta-tester-faqs' | 'privacy';
@@ -10,10 +11,10 @@ const props = defineProps<{
 }>();
 
 const links = [
-    { name: 'login' as const, label: 'Log in', routeName: 'login' },
-    { name: 'about' as const, label: 'About', routeName: 'about' },
-    { name: 'beta-tester-faqs' as const, label: 'Beta testers', routeName: 'beta-tester-faqs' },
-    { name: 'privacy' as const, label: 'Privacy', routeName: 'privacy' },
+    { name: 'login' as const, label: 'Log in', href: login.url() },
+    { name: 'about' as const, label: 'About', href: about.url() },
+    { name: 'beta-tester-faqs' as const, label: 'Beta testers', href: betaTesterFaqs.url() },
+    { name: 'privacy' as const, label: 'Privacy', href: privacy.url() },
 ];
 
 const visibleLinks = links.filter((link) => {
@@ -32,7 +33,7 @@ const visibleLinks = links.filter((link) => {
 
 <template>
     <header class="relative z-10 flex items-center justify-between gap-4 px-6 py-5 sm:px-10">
-        <Link :href="route('home')" class="text-lg hover:opacity-90">
+        <Link :href="home.url()" class="text-lg hover:opacity-90">
             <BrandName />
         </Link>
 
@@ -41,7 +42,7 @@ const visibleLinks = links.filter((link) => {
                 <Link
                     v-for="link in visibleLinks"
                     :key="link.name"
-                    :href="route(link.routeName)"
+                    :href="link.href"
                     class="underline-offset-4 hover:text-foreground hover:underline"
                 >
                     {{ link.label }}

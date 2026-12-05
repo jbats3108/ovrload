@@ -33,10 +33,6 @@ describe('createWorkoutPlayer', () => {
         vi.spyOn(haptics, 'hapticTap').mockImplementation(() => {});
         vi.spyOn(haptics, 'hapticConfirm').mockImplementation(() => {});
         vi.spyOn(confirmDialog, 'confirmDialog').mockResolvedValue(true);
-        vi.stubGlobal(
-            'route',
-            vi.fn((name: string, _params?: unknown) => `/${String(name)}`),
-        );
         Object.defineProperty(navigator, 'wakeLock', {
             configurable: true,
             value: { request: vi.fn().mockRejectedValue(new Error('unsupported')) },
@@ -409,7 +405,7 @@ describe('createWorkoutPlayer', () => {
         player.logSheetOpen.value = true;
         player.completeSet();
         expect(inertiaMocks().inertiaFormPost).toHaveBeenCalledWith(
-            '/workouts.sets.complete',
+            '/workouts/01TESTWORKOUTULID000000000/sets/1',
             expect.objectContaining({ preserveScroll: true, only: ['workout'] }),
         );
     });
@@ -816,7 +812,7 @@ describe('createWorkoutPlayer', () => {
         const player = mountPlayer();
         player.promoteToDropset();
         expect(inertiaMocks().routerMocks.post).toHaveBeenCalledWith(
-            '/workouts.sets.promote-dropset',
+            '/workouts/01TESTWORKOUTULID000000000/sets/1/promote-dropset',
             expect.objectContaining({ segments: expect.any(Array) }),
             expect.objectContaining({ preserveScroll: true, only: ['workout'] }),
         );
@@ -862,7 +858,7 @@ describe('createWorkoutPlayer', () => {
 
         player.demoteFromDropset();
         expect(inertiaMocks().routerMocks.post).toHaveBeenCalledWith(
-            '/workouts.sets.demote-dropset',
+            '/workouts/01TESTWORKOUTULID000000000/sets/1/demote-dropset',
             {},
             expect.objectContaining({ preserveScroll: true, only: ['workout'] }),
         );
@@ -871,13 +867,13 @@ describe('createWorkoutPlayer', () => {
     it('finishes workout when confirmed', async () => {
         const player = mountPlayer();
         await player.finishWorkout();
-        expect(inertiaMocks().routerMocks.post).toHaveBeenCalledWith('/workouts.finish', {}, expect.any(Object));
+        expect(inertiaMocks().routerMocks.post).toHaveBeenCalledWith('/workouts/01TESTWORKOUTULID000000000/finish', {}, expect.any(Object));
     });
 
     it('abandons workout when confirmed', async () => {
         const player = mountPlayer();
         await player.abandonWorkout();
-        expect(inertiaMocks().routerMocks.post).toHaveBeenCalledWith('/workouts.discard', {}, expect.any(Object));
+        expect(inertiaMocks().routerMocks.post).toHaveBeenCalledWith('/workouts/01TESTWORKOUTULID000000000/discard', {}, expect.any(Object));
     });
 
     it('leaves workout via dashboard visit', async () => {
@@ -906,14 +902,14 @@ describe('createWorkoutPlayer', () => {
         expect(player.canRemoveWorkingSet.value).toBe(true);
         player.addWorkingSet();
         expect(inertiaMocks().routerMocks.post).toHaveBeenCalledWith(
-            '/workouts.working-sets.add',
+            '/workouts/01TESTWORKOUTULID000000000/blocks/5/working-sets',
             {},
             expect.objectContaining({ preserveScroll: true, only: ['workout'], onFinish: expect.any(Function) }),
         );
         player.mutating.value = false;
         player.removeWorkingSet();
         expect(inertiaMocks().routerMocks.delete).toHaveBeenCalledWith(
-            '/workouts.sets.remove',
+            '/workouts/01TESTWORKOUTULID000000000/sets/1',
             expect.objectContaining({ preserveScroll: true, only: ['workout'], onFinish: expect.any(Function) }),
         );
     });
@@ -924,7 +920,7 @@ describe('createWorkoutPlayer', () => {
         player.addAdHocExercise(42);
 
         expect(inertiaMocks().routerMocks.post).toHaveBeenCalledWith(
-            '/workouts.ad-hoc-exercises.store',
+            '/workouts/01TESTWORKOUTULID000000000/ad-hoc-exercises',
             { exercise_id: 42 },
             expect.objectContaining({
                 preserveScroll: true,
@@ -992,7 +988,7 @@ describe('createWorkoutPlayer', () => {
             variant: 'destructive',
         });
         expect(inertiaMocks().routerMocks.delete).toHaveBeenCalledWith(
-            '/workouts.ad-hoc-blocks.destroy',
+            '/workouts/01TESTWORKOUTULID000000000/blocks/1/ad-hoc',
             expect.objectContaining({
                 preserveScroll: true,
                 only: ['workout'],
@@ -1075,7 +1071,7 @@ describe('createWorkoutPlayer', () => {
             confirmLabel: 'Skip',
         });
         expect(inertiaMocks().routerMocks.post).toHaveBeenCalledWith(
-            '/workouts.blocks.skip-rest',
+            '/workouts/01TESTWORKOUTULID000000000/blocks/5/skip-rest',
             {},
             expect.objectContaining({
                 preserveScroll: true,
@@ -1120,7 +1116,7 @@ describe('createWorkoutPlayer', () => {
         expect(player.canSkipRestOfBlock.value).toBe(true);
         await player.skipRestOfBlock();
         expect(inertiaMocks().routerMocks.post).toHaveBeenCalledWith(
-            '/workouts.blocks.skip-rest',
+            '/workouts/01TESTWORKOUTULID000000000/blocks/5/skip-rest',
             {},
             expect.objectContaining({ onSuccess: expect.any(Function) }),
         );
@@ -1161,7 +1157,7 @@ describe('createWorkoutPlayer', () => {
         expect(player.canParkForLater.value).toBe(true);
         player.parkForLater();
         expect(inertiaMocks().routerMocks.post).toHaveBeenCalledWith(
-            '/workouts.blocks.later',
+            '/workouts/01TESTWORKOUTULID000000000/blocks/5/later',
             {},
             expect.objectContaining({ onSuccess: expect.any(Function) }),
         );
@@ -1324,7 +1320,7 @@ describe('createWorkoutPlayer', () => {
             cancelLabel: 'No thanks',
         });
         expect(inertiaMocks().routerMocks.post).toHaveBeenCalledWith(
-            '/workouts.clear-parked',
+            '/workouts/01TESTWORKOUTULID000000000/clear-parked',
             {},
             expect.objectContaining({ onSuccess: expect.any(Function) }),
         );
@@ -1683,7 +1679,7 @@ describe('createWorkoutPlayer', () => {
         expect(player.setForm.weight_kg).toBe(100);
         expect(player.logSheetOpen.value).toBe(false);
         expect(inertiaMocks().inertiaFormPost).toHaveBeenCalledWith(
-            '/workouts.sets.complete',
+            '/workouts/01TESTWORKOUTULID000000000/sets/1',
             expect.objectContaining({ preserveScroll: true, only: ['workout'] }),
         );
         expect(haptics.hapticConfirm).toHaveBeenCalled();

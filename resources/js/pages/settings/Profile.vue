@@ -13,6 +13,9 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { type BreadcrumbItem, type User } from '@/types';
 import type { ComponentPublicInstance } from 'vue';
+import { update as passwordUpdate } from '@/routes/password';
+import { dataExport as profileDataExport, update as profileUpdate } from '@/routes/profile';
+import { send as verificationSend } from '@/routes/verification';
 
 interface Props {
     mustVerifyEmail: boolean;
@@ -37,7 +40,7 @@ const form = useForm({
 });
 
 const submit = () => {
-    form.patch(route('profile.update'), {
+    form.patch(profileUpdate.url(), {
         preserveScroll: true,
     });
 };
@@ -52,7 +55,7 @@ const passwordForm = useForm({
 });
 
 const updatePassword = () => {
-    passwordForm.put(route('password.update'), {
+    passwordForm.put(passwordUpdate.url(), {
         preserveScroll: true,
         onSuccess: () => passwordForm.reset(),
         onError: (errors) => {
@@ -102,7 +105,7 @@ const updatePassword = () => {
                         <p class="-mt-4 text-sm text-muted-foreground">
                             Your email address is unverified.
                             <Link
-                                :href="route('verification.send')"
+                                :href="verificationSend.url()"
                                 method="post"
                                 as="button"
                                 class="text-foreground underline decoration-border underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current!"
@@ -195,7 +198,7 @@ const updatePassword = () => {
                     Copies held by email or error providers may remain under their retention policies.
                 </p>
                 <Button as-child variant="secondary">
-                    <a :href="route('profile.data-export')">Download my data</a>
+                    <a :href="profileDataExport.url()">Download my data</a>
                 </Button>
             </div>
 

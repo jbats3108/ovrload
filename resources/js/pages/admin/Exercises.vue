@@ -13,6 +13,7 @@ import { useCatalogFilter } from '@/shared/composables/useCatalogFilter';
 import { type BreadcrumbItem } from '@/types';
 import { Deferred, Head } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import { deleteMethod as exercisesDelete, store as exercisesStore } from '@/routes/exercises';
 
 const props = defineProps<{
     exercises?: AdminExercise[];
@@ -49,12 +50,12 @@ const submit = () => {
         ...data,
         secondary_muscle_group: data.secondary_muscle_group || null,
         equipment: data.equipment || null,
-    })).post(route('exercises.store'), {
+    })).post(exercisesStore.url(), {
         onSuccess: () => form.reset('name', 'slug', 'equipment'),
     });
 };
 
-const remove = (exercise: AdminExercise) => destroy(route('exercises.delete', exercise.id), `Delete “${exercise.name}” from the shared catalog?`);
+const remove = (exercise: AdminExercise) => destroy(exercisesDelete.url(exercise.id), `Delete “${exercise.name}” from the shared catalog?`);
 </script>
 
 <template>

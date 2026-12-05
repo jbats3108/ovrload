@@ -7,6 +7,7 @@ import type { WorkoutPayload } from '@/workouts/types';
 import { Head, useForm } from '@inertiajs/vue3';
 import { Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import { update as historyUpdate } from '@/routes/history';
 
 const props = defineProps<{
     history: {
@@ -56,7 +57,7 @@ const saveWorkout = () => {
         return;
     }
 
-    form.put(route('history.update', props.history.workout.id), {
+    form.put(historyUpdate.url(props.history.workout.id), {
         preserveScroll: true,
     });
 };

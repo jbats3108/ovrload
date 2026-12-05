@@ -22,6 +22,7 @@ import type { Block, ExerciseProfileOption } from '@/routines/types';
 import { setEditorWarmUpMode, type WarmUpWeightMode } from '@/shared/warmUpStep';
 import { Link } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
+import { dashboard } from '@/routes';
 
 const {
     form,
@@ -909,7 +910,7 @@ const onCustomiseSharedRecipe = (block: Block): void => {
         <div class="mx-auto flex w-full max-w-lg flex-col gap-3 px-4 pb-4">
             <RoutineEditorErrors />
             <div class="flex justify-center gap-2">
-                <Link :href="route('dashboard')" class="rounded-full border border-border bg-background px-4 py-3 text-sm text-muted-foreground">
+                <Link :href="dashboard.url()" class="rounded-full border border-border bg-background px-4 py-3 text-sm text-muted-foreground">
                     Cancel
                 </Link>
                 <button

@@ -1,12 +1,9 @@
 import Home from '@/pages/Home.vue';
 import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 describe('Home', () => {
     it('links to about, beta tester FAQs and privacy in the site header', () => {
-        const route = vi.fn((name: string) => `/${name}`);
-        vi.stubGlobal('route', route);
-
         const wrapper = mount(Home, {
             global: {
                 stubs: {
@@ -15,9 +12,6 @@ describe('Home', () => {
                         props: ['href'],
                         template: '<a :href="href"><slot /></a>',
                     },
-                },
-                mocks: {
-                    route,
                 },
             },
         });
@@ -32,8 +26,5 @@ describe('Home', () => {
         expect(wrapper.text()).toContain('Privacy');
         expect(wrapper.text()).toContain('OVRLOAD');
         expect(wrapper.find('.text-primary').text()).toBe('OVR');
-        expect(route).toHaveBeenCalledWith('about');
-        expect(route).toHaveBeenCalledWith('beta-tester-faqs');
-        expect(route).toHaveBeenCalledWith('privacy');
     });
 });

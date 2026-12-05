@@ -1,12 +1,9 @@
 import About from '@/pages/About.vue';
 import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 describe('About', () => {
     it('renders the three story sections and links to beta FAQs', () => {
-        const route = vi.fn((name: string) => `/${name}`);
-        vi.stubGlobal('route', route);
-
         const wrapper = mount(About, {
             global: {
                 stubs: {
@@ -15,9 +12,6 @@ describe('About', () => {
                         props: ['href'],
                         template: '<a :href="href"><slot /></a>',
                     },
-                },
-                mocks: {
-                    route,
                 },
             },
         });
@@ -32,6 +26,5 @@ describe('About', () => {
 
         const hrefs = wrapper.findAll('a').map((a) => a.attributes('href'));
         expect(hrefs).toContain('/beta-tester-faqs');
-        expect(route).toHaveBeenCalledWith('beta-tester-faqs');
     });
 });

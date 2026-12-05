@@ -1,4 +1,5 @@
 import inertia from '@inertiajs/vite';
+import { wayfinder } from '@laravel/vite-plugin-wayfinder';
 import tailwindcss from '@tailwindcss/vite';
 import vue from '@vitejs/plugin-vue';
 import laravel from 'laravel-vite-plugin';
@@ -110,6 +111,10 @@ export default defineConfig(({ mode, isSsrBuild }) => {
                     cluster: true,
                     host: '127.0.0.1',
                 },
+            }),
+            // Regenerates typed route/action helpers on build and on route/controller edits in dev.
+            wayfinder({
+                formVariants: true,
             }),
             tailwindcss(),
             vue({

@@ -1,3 +1,4 @@
+import { update as routinesUpdate } from '@/routes/routines';
 import {
     addCircuitExercise as addCircuitExerciseLib,
     assignMissingExerciseIds,
@@ -616,7 +617,7 @@ export function createRoutineEditor(props: EditRoutineProps) {
                     },
                 };
             }),
-        })).put(route('routines.update', props.routine.slug), {
+        })).put(routinesUpdate.url(props.routine.slug), {
             preserveState: false,
             onError: revealSaveErrors,
         });

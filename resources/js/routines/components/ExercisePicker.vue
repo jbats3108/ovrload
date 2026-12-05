@@ -7,6 +7,7 @@ import type { EquipmentOption, ExerciseOption, MuscleGroupOption } from '@/routi
 import { useHttp } from '@inertiajs/vue3';
 import { ChevronDown } from 'lucide-vue-next';
 import { computed, inject, nextTick, ref, watch } from 'vue';
+import { store as customStore } from '@/routes/exercises/custom';
 
 const model = defineModel<number | null>({ required: true });
 
@@ -138,7 +139,7 @@ const submitCreate = () => {
             secondary_muscle_group: data.secondary_muscle_group || null,
             equipment: data.equipment || null,
         }))
-        .post(route('exercises.custom.store'), {
+        .post(customStore.url(), {
             onSuccess: (data) => {
                 const created = data as ExerciseOption;
                 addToCatalog({

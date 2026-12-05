@@ -2,17 +2,18 @@
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
+import { exerciseProfiles, exercises as adminExercises, index as adminIndex, invites, muscleGroups, users } from '@/routes/admin';
 import { type NavItem } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
 const sidebarNavItems: NavItem[] = [
-    { title: 'Overview', href: route('admin.index') },
-    { title: 'Exercises', href: route('admin.exercises') },
-    { title: 'Exercise profiles', href: route('admin.exercise-profiles') },
-    { title: 'Muscle groups', href: route('admin.muscle-groups') },
-    { title: 'Users', href: route('admin.users') },
-    { title: 'Invites', href: route('admin.invites') },
+    { title: 'Overview', href: adminIndex.url() },
+    { title: 'Exercises', href: adminExercises.url() },
+    { title: 'Exercise profiles', href: exerciseProfiles.url() },
+    { title: 'Muscle groups', href: muscleGroups.url() },
+    { title: 'Users', href: users.url() },
+    { title: 'Invites', href: invites.url() },
 ];
 
 const page = usePage();

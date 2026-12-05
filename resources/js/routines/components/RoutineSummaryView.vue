@@ -15,6 +15,7 @@ import {
 } from '@/routines/lib/routineSummary';
 import type { RoutineSummary, RoutineSummaryBlock } from '@/routines/types';
 import { Link } from '@inertiajs/vue3';
+import { edit } from '@/routes/routines';
 
 const { routine } = defineProps<{ routine: RoutineSummary }>();
 
@@ -46,15 +47,13 @@ const headerSummary = [
                 <p class="mt-1 font-mono text-xs text-muted-foreground">{{ headerSummary }}</p>
             </div>
             <Button size="pill" as-child>
-                <Link :href="route('routines.edit', routine.slug)">Edit</Link>
+                <Link :href="edit.url(routine.slug)">Edit</Link>
             </Button>
         </div>
 
         <p v-if="!routine.blocks.length" class="rounded-xl border border-border bg-card px-4 py-6 text-sm text-muted-foreground">
             No exercises yet.
-            <Link :href="route('routines.edit', routine.slug)" class="font-medium text-primary underline-offset-2 hover:underline"
-                >Open the editor</Link
-            >
+            <Link :href="edit.url(routine.slug)" class="font-medium text-primary underline-offset-2 hover:underline">Open the editor</Link>
             to add the first one.
         </p>
 

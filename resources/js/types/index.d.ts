@@ -1,5 +1,4 @@
 import type { LucideIcon } from 'lucide-vue-next';
-import type { Config } from 'ziggy-js';
 
 export interface Auth {
     user: User;
@@ -25,7 +24,6 @@ export type AppPageProps<T extends Record<string, unknown> = Record<string, unkn
         error: string | null;
         invite_url: string | null;
     };
-    ziggy: Config & { location: string };
     sidebarOpen: boolean;
 };
 

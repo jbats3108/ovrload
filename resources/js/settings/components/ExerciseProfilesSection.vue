@@ -11,6 +11,16 @@ import { confirmDialog } from '@/shared/lib/confirmDialog';
 import { formatProfileWarmUpSteps, setEditorWarmUpMode, type WarmUpWeightMode } from '@/shared/warmUpStep';
 import { useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
+import {
+    archive as exerciseProfilesArchive,
+    defaultMethod as exerciseProfilesDefault,
+    deleteMethod as exerciseProfilesDelete,
+    restore as exerciseProfilesRestore,
+    store as exerciseProfilesStore,
+    sync as exerciseProfilesSync,
+    update as exerciseProfilesUpdate,
+} from '@/routes/exercise-profiles';
+import { edit as routinesEdit } from '@/routes/routines';
 
 type ProfileFormData = {
     name: string;
@@ -117,13 +127,13 @@ const removeWarmUpStep = (index: number) => {
 
 const submit = () => {
     if (editingId.value === null) {
-        form.post(route('exercise-profiles.store'), {
+        form.post(exerciseProfilesStore.url(), {
             onSuccess: () => closeDialog(true),
         });
         return;
     }
 
-    form.put(route('exercise-profiles.update', editingId.value), {
+    form.put(exerciseProfilesUpdate.url(editingId.value), {
         onSuccess: () => closeDialog(true),
     });
 };
@@ -133,7 +143,7 @@ const setDefault = (profile: ExerciseProfileOption) => {
         return;
     }
 
-    actionForm.post(route('exercise-profiles.default', profile.id));
+    actionForm.post(exerciseProfilesDefault.url(profile.id));
 };
 
 const archive = async (profile: ExerciseProfileOption) => {
@@ -150,7 +160,7 @@ const archive = async (profile: ExerciseProfileOption) => {
         return;
     }
 
-    actionForm.post(route('exercise-profiles.archive', profile.id));
+    actionForm.post(exerciseProfilesArchive.url(profile.id));
 };
 
 const sync = async (profile: ExerciseProfileOption) => {
@@ -167,7 +177,7 @@ const sync = async (profile: ExerciseProfileOption) => {
         return;
     }
 
-    actionForm.post(route('exercise-profiles.sync', profile.id));
+    actionForm.post(exerciseProfilesSync.url(profile.id));
 };
 
 const restore = (profile: ExerciseProfileOption) => {
@@ -175,7 +185,7 @@ const restore = (profile: ExerciseProfileOption) => {
         return;
     }
 
-    actionForm.post(route('exercise-profiles.restore', profile.id));
+    actionForm.post(exerciseProfilesRestore.url(profile.id));
 };
 
 const remove = async (profile: ExerciseProfileOption) => {
@@ -193,7 +203,7 @@ const remove = async (profile: ExerciseProfileOption) => {
         return;
     }
 
-    actionForm.delete(route('exercise-profiles.delete', profile.id));
+    actionForm.delete(exerciseProfilesDelete.url(profile.id));
 };
 
 watch(profileSyncId, (profileId) => {
@@ -240,7 +250,7 @@ watch(profileSyncId, (profileId) => {
                         <p v-if="profile.assigned_routines.length" class="mt-1 text-xs text-muted-foreground">
                             Used in
                             <!-- prettier-ignore -->
-                            <template v-for="(routine, index) in profile.assigned_routines" :key="routine.slug"><TextLink :href="route('routines.edit', routine.slug)">{{ routine.name }}</TextLink><template v-if="index < profile.assigned_routines.length - 1">, </template></template>
+                            <template v-for="(routine, index) in profile.assigned_routines" :key="routine.slug"><TextLink :href="routinesEdit.url(routine.slug)">{{ routine.name }}</TextLink><template v-if="index < profile.assigned_routines.length - 1">, </template></template>
                             . Check Routine profile and each exercise's profile selector before deleting or archiving.
                         </p>
                     </div>

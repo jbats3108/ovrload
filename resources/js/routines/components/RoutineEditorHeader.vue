@@ -3,6 +3,7 @@ import InputError from '@/components/InputError.vue';
 import RoutineEditorErrors from '@/routines/components/RoutineEditorErrors.vue';
 import { useRoutineEditor } from '@/routines/composables/useRoutineEditor';
 import { Link } from '@inertiajs/vue3';
+import { dashboard } from '@/routes';
 
 const { form, save, duplicateRoutine, deleteRoutine, mutating } = useRoutineEditor();
 </script>
@@ -21,7 +22,7 @@ const { form, save, duplicateRoutine, deleteRoutine, mutating } = useRoutineEdit
             </div>
             <div class="flex flex-wrap gap-3 font-mono text-sm">
                 <Link
-                    :href="route('dashboard')"
+                    :href="dashboard.url()"
                     class="rounded-full border border-border px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
                 >
                     Cancel

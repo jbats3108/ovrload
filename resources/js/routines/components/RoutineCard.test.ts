@@ -17,8 +17,6 @@ const mountCard = (overrides: Partial<Routine> = {}) =>
             canStart: true,
             startBlockedReason: null,
         },
-        // Templates resolve `route()` from the instance; mirror the global stub used elsewhere.
-        global: { mocks: { route: (name: string): string => `/${String(name)}` } },
     });
 
 describe('RoutineCard', () => {
@@ -27,7 +25,7 @@ describe('RoutineCard', () => {
             .findAll('a')
             .map((link) => link.attributes('href'));
 
-        expect(hrefs).toContain('/routines.show');
+        expect(hrefs).toContain('/routines/barbell-strength');
     });
 
     it('still links the pencil to the routine editor', () => {
@@ -35,6 +33,6 @@ describe('RoutineCard', () => {
             .findAll('a')
             .map((link) => link.attributes('href'));
 
-        expect(hrefs).toContain('/routines.edit');
+        expect(hrefs).toContain('/routines/barbell-strength/edit');
     });
 });

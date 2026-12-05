@@ -7,6 +7,9 @@ import ExerciseProfilePicker from '@/routines/components/ExerciseProfilePicker.v
 import type { ExerciseProfileOption, ExerciseProfileWarmUpStep } from '@/settings/types';
 import { Head, Link, useForm, useHttp } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
+import { dashboard } from '@/routes';
+import { defaultMethod as exerciseProfilesDefault, store as exerciseProfilesStore } from '@/routes/exercise-profiles';
+import { store as routinesStore } from '@/routes/routines';
 
 const props = defineProps<{
     exercise_profiles: ExerciseProfileOption[];
@@ -68,7 +71,7 @@ const closeCreateProfile = () => {
 };
 
 const createProfile = () => {
-    createProfileForm.post(route('exercise-profiles.store'), {
+    createProfileForm.post(exerciseProfilesStore.url(), {
         onSuccess: (data) => {
             const created = data as ExerciseProfileOption;
             profiles.value.push(created);
@@ -77,14 +80,14 @@ const createProfile = () => {
             createProfileForm.clearErrors();
 
             if (makeDefault.value && showMakeDefault.value) {
-                defaultProfileForm.post(route('exercise-profiles.default', created.id));
+                defaultProfileForm.post(exerciseProfilesDefault.url(created.id));
             }
         },
     });
 };
 
 const submit = () => {
-    form.post(route('routines.store'));
+    form.post(routinesStore.url());
 };
 </script>
 
@@ -127,7 +130,7 @@ const submit = () => {
 
                 <div class="flex gap-3">
                     <Link
-                        :href="route('dashboard')"
+                        :href="dashboard.url()"
                         class="rounded-full border border-border px-5 py-3 text-sm text-muted-foreground hover:text-foreground"
                     >
                         Cancel

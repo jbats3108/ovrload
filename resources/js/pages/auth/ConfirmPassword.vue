@@ -5,13 +5,14 @@ import PasswordInput from '@/components/PasswordInput.vue';
 import { Label } from '@/components/ui/label';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import { Head, useForm } from '@inertiajs/vue3';
+import { confirm as passwordConfirm } from '@/routes/password';
 
 const form = useForm({
     password: '',
 });
 
 const submit = () => {
-    form.post(route('password.confirm'), {
+    form.post(passwordConfirm.url(), {
         onFinish: () => {
             form.reset();
         },

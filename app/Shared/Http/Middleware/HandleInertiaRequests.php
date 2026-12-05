@@ -6,7 +6,6 @@ use App\Users\Data\SharedUserData;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 use Override;
-use Tighten\Ziggy\Ziggy;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -54,10 +53,6 @@ class HandleInertiaRequests extends Middleware
                 'error' => fn () => $request->session()->get('error'),
                 'invite_url' => fn () => $request->session()->get('invite_url'),
                 'profile_sync_id' => fn () => $request->session()->get('profile_sync_id'),
-            ],
-            'ziggy' => [
-                ...(new Ziggy)->toArray(),
-                'location' => $request->url(),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];

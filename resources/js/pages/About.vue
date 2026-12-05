@@ -2,6 +2,7 @@
 import BrandName from '@/components/BrandName.vue';
 import PublicSiteHeader from '@/components/PublicSiteHeader.vue';
 import { Head, Link } from '@inertiajs/vue3';
+import { betaTesterFaqs as faqs } from '@/routes';
 </script>
 
 <template>
@@ -89,9 +90,7 @@ import { Head, Link } from '@inertiajs/vue3';
 
             <p class="mt-14 border-t border-border pt-8 text-muted-foreground">
                 Curious about beta, invites, or what’s on the backlog?
-                <Link :href="route('beta-tester-faqs')" class="font-medium text-primary underline-offset-2 hover:underline">
-                    Read the Beta FAQs
-                </Link>
+                <Link :href="faqs.url()" class="font-medium text-primary underline-offset-2 hover:underline"> Read the Beta FAQs </Link>
                 .
             </p>
         </main>

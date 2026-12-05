@@ -1,12 +1,10 @@
 <script setup lang="ts">
-import { useZiggyRoute } from '@/shared/composables/useZiggyRoute';
 import { isAccountActive, isPathActive, isPreferencesActive, mobileNavItems } from '@/shared/lib/appNav';
 import { Link, usePage } from '@inertiajs/vue3';
 import { History, LayoutGrid, Shield, SlidersHorizontal, UserRound } from 'lucide-vue-next';
 import { computed, type Component } from 'vue';
 
 const page = usePage();
-const route = useZiggyRoute();
 const path = computed(() => page.url.split('?')[0]);
 const isAdmin = computed(() => Boolean(page.props.auth.user?.is_admin));
 
@@ -33,7 +31,7 @@ const isTabActive = (match: string): boolean => {
 };
 
 const tabs = computed((): Tab[] =>
-    mobileNavItems(route, { isAdmin: isAdmin.value }).map((link) => ({
+    mobileNavItems({ isAdmin: isAdmin.value }).map((link) => ({
         href: link.href,
         label: link.label,
         icon: tabIcons[link.match],

@@ -1,3 +1,4 @@
+import { discard as workoutsDiscard, finish as workoutsFinish } from '@/routes/workouts';
 import { router } from '@inertiajs/vue3';
 import type { Ref } from 'vue';
 
@@ -27,7 +28,7 @@ export async function finishWorkout(workoutId: string, options: WorkoutMutationO
     }
 
     router.post(
-        route('workouts.finish', workoutId),
+        workoutsFinish.url(workoutId),
         {},
         {
             onFinish: () => {
@@ -60,7 +61,7 @@ export async function abandonWorkout(workoutId: string, options: WorkoutMutation
     }
 
     router.post(
-        route('workouts.discard', workoutId),
+        workoutsDiscard.url(workoutId),
         {},
         {
             onFinish: () => {

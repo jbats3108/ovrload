@@ -12,6 +12,10 @@ import { abandonWorkout, finishWorkout } from '@/workouts/lib/workoutMutations';
 import type { HistoryWorkout, InProgressWorkout } from '@/workouts/types';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
+import { tutorial } from '@/routes';
+import { index as historyIndex, show as historyShow } from '@/routes/history';
+import { create as routinesCreate } from '@/routes/routines';
+import { play as workoutsPlay, store as workoutsStore } from '@/routes/workouts';
 
 const props = defineProps<{
     data: {
@@ -40,7 +44,7 @@ const startWorkout = (routineSlug: string, mode: 'standard' | 'deload' = 'standa
     }
     workoutMutating.value = true;
     router.post(
-        route('workouts.store', { routine: routineSlug }),
+        workoutsStore.url({ routine: routineSlug }),
         { mode },
         {
             onFinish: () => {
@@ -81,7 +85,7 @@ const finishInProgress = async () => {
             } catch {
                 return;
             }
-            router.visit(route('workouts.play', workout.id));
+            router.visit(workoutsPlay.url(workout.id));
             return;
         }
 
@@ -151,7 +155,7 @@ const formatFinishedAt = formatDate;
                 </div>
                 <div class="flex flex-wrap gap-2">
                     <Button size="pill" as-child>
-                        <Link :href="route('workouts.play', data.in_progress_workout.id)">Resume</Link>
+                        <Link :href="workoutsPlay.url(data.in_progress_workout.id)">Resume</Link>
                     </Button>
                     <Button type="button" variant="outline" size="pill" :disabled="workoutMutating" @click="finishInProgress">Finish</Button>
                     <Button
@@ -170,13 +174,13 @@ const formatFinishedAt = formatDate;
             <div v-if="data.recent_finished_workouts.length" class="space-y-3">
                 <div class="flex items-center justify-between gap-3">
                     <h2 class="text-xl font-semibold">Recent</h2>
-                    <Link :href="route('history.index')" class="text-sm text-primary hover:underline">All history</Link>
+                    <Link :href="historyIndex.url()" class="text-sm text-primary hover:underline">All history</Link>
                 </div>
                 <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     <Link
                         v-for="workout in data.recent_finished_workouts"
                         :key="workout.id"
-                        :href="route('history.show', workout.id)"
+                        :href="historyShow.url(workout.id)"
                         class="rounded-xl border border-border bg-card px-4 py-3 transition-colors hover:border-primary/40"
                     >
                         <p class="font-medium">{{ workout.routine_name }}</p>
@@ -188,7 +192,7 @@ const formatFinishedAt = formatDate;
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <h2 class="text-xl font-semibold">My Routines</h2>
                 <Button size="pill" as-child>
-                    <Link :href="route('routines.create')">Create</Link>
+                    <Link :href="routinesCreate.url()">Create</Link>
                 </Button>
             </div>
 
@@ -207,7 +211,7 @@ const formatFinishedAt = formatDate;
             </div>
             <p v-if="!props.data.routines.length" class="text-sm text-muted-foreground">
                 No routines yet.
-                <Link :href="route('tutorial')" class="font-medium text-primary underline-offset-2 hover:underline">Read the tutorial</Link>, then tap
+                <Link :href="tutorial.url()" class="font-medium text-primary underline-offset-2 hover:underline">Read the tutorial</Link>, then tap
                 Create to start one.
             </p>
         </div>

@@ -10,6 +10,7 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import AdminLayout from '@/layouts/admin/Layout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head } from '@inertiajs/vue3';
+import { deleteMethod as groupsDelete, store as groupsStore } from '@/routes/muscle-groups';
 
 defineProps<{
     muscle_groups: MuscleGroupRow[];
@@ -28,12 +29,12 @@ const form = useSlugNamedForm({
 const { deleteForm, destroy } = useAdminDelete();
 
 const submit = () => {
-    form.post(route('muscle-groups.store'), {
+    form.post(groupsStore.url(), {
         onSuccess: () => form.reset(),
     });
 };
 
-const remove = (group: MuscleGroupRow) => destroy(route('muscle-groups.delete', group.id), `Delete muscle group “${group.name}”?`);
+const remove = (group: MuscleGroupRow) => destroy(groupsDelete.url(group.id), `Delete muscle group “${group.name}”?`);
 </script>
 
 <template>

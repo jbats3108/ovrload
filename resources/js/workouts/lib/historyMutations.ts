@@ -1,3 +1,4 @@
+import { destroy as historyDestroy } from '@/routes/history';
 import { confirmDialog } from '@/shared/lib/confirmDialog';
 import { useForm } from '@inertiajs/vue3';
 
@@ -20,7 +21,7 @@ export function useHistoryDelete() {
             return;
         }
 
-        deleteForm.delete(route('history.destroy', workoutId));
+        deleteForm.delete(historyDestroy.url(workoutId));
     }
 
     return { deleteForm, destroy };

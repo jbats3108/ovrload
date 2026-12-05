@@ -14,11 +14,11 @@
         "inertiajs/inertia-laravel": "^3.0",
         "laravel/framework": "^13.0",
         "laravel/tinker": "^3.0",
+        "laravel/wayfinder": "^0.1.23",
         "resend/resend-php": "^1.7",
         "sentry/sentry-laravel": "^4.27",
         "spatie/laravel-data": "^4.17",
-        "spatie/laravel-permission": "^8.5",
-        "tightenco/ziggy": "^2.4"
+        "spatie/laravel-permission": "^8.5"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",

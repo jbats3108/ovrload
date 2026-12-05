@@ -1,3 +1,4 @@
+import { deleteMethod as routinesDelete, duplicate as routinesDuplicate } from '@/routes/routines';
 import { confirmDialog } from '@/shared/lib/confirmDialog';
 import { router } from '@inertiajs/vue3';
 import type { Ref } from 'vue';
@@ -23,7 +24,7 @@ export async function duplicateRoutine(slug: string, options: DuplicateRoutineOp
 
     options.mutating.value = true;
     router.post(
-        route('routines.duplicate', slug),
+        routinesDuplicate.url(slug),
         {},
         {
             onFinish: () => {
@@ -50,7 +51,7 @@ export async function deleteRoutine(slug: string, name: string, mutating: Mutati
     }
 
     mutating.value = true;
-    router.delete(route('routines.delete', slug), {
+    router.delete(routinesDelete.url(slug), {
         onFinish: () => {
             mutating.value = false;
         },

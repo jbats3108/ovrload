@@ -129,8 +129,8 @@ jobs:
       - name: Generate application key
         run: php artisan key:generate
 
-      - name: Publish Ziggy configuration
-        run: php artisan ziggy:generate
+      - name: Generate Wayfinder route helpers
+        run: php artisan wayfinder:generate --with-form
 
       - name: Build assets
         run: npm run build
