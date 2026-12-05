@@ -808,10 +808,24 @@ class UpdateRoutineControllerTest extends TestCase
     public function owner_update_resolves_block_references_in_batches(): void
     {
         $routine = Routine::factory()->withUser($this->user)->create();
-        $exercises = Exercise::factory()->count(4)->create();
+        $profile = ExerciseProfile::query()->where('slug', 'preset-strength')->firstOrFail();
+        $exercises = Exercise::factory()->count(3)->create();
 
         $blocks = $exercises
-            ->map(static fn (Exercise $exercise): array => RoutineEditorPayload::block($exercise->id))
+            ->map(fn (Exercise $exercise): array => RoutineEditorPayload::block($exercise->id, [
+                'exercise_profile_id' => $profile->id,
+                'exercise_profile_fingerprint' => $profile->recipe()->fingerprint(),
+                'floor_is_derived' => true,
+                'shared_profile_id' => $profile->id,
+                'shared_profile_fingerprint' => $profile->recipe()->sharedFingerprint(),
+                'prescribed_reps' => $profile->target_reps,
+                'working' => ['set_count' => 3, 'rest_seconds' => $profile->working_rest_seconds],
+                'warm_up' => [
+                    'set_count' => count($profile->warm_up_steps),
+                    'rest_seconds' => 60,
+                    'steps' => $profile->warm_up_steps,
+                ],
+            ]))
             ->all();
 
         /** @var list<string> $queries */
@@ -825,12 +839,27 @@ class UpdateRoutineControllerTest extends TestCase
             'blocks' => $blocks,
         ])->assertRedirect(route('routines.edit', $routine));
 
-        $perItemExists = array_filter(
+        $this->assertSame([], array_values(array_filter(
             $queries,
             static fn (string $sql): bool => str_contains($sql, 'count(*) as') && str_contains($sql, 'aggregate'),
-        );
-        $this->assertSame([], array_values($perItemExists), 'Reference validation should not run one exists query per block exercise.');
-        $this->assertSame(4, $routine->fresh()->blocks()->count());
+        )), 'Reference validation should not run one exists query per block exercise.');
+
+        $this->assertSame([], array_values(array_filter(
+            $queries,
+            static fn (string $sql): bool => str_contains($sql, 'exists(') && str_contains($sql, 'exercises'),
+        )), 'Exercise availability should not be checked one query per block exercise.');
+
+        $this->assertSame([], array_values(array_filter(
+            $queries,
+            static fn (string $sql): bool => str_contains($sql, 'exercise_profiles') && str_contains($sql, 'limit 1'),
+        )), 'Exercise profiles should not be loaded one query per block exercise.');
+
+        $this->assertCount(1, array_filter(
+            $queries,
+            static fn (string $sql): bool => str_starts_with($sql, 'delete from') && str_contains($sql, 'routine_blocks'),
+        ), 'Replacing blocks should clear them in a single statement.');
+
+        $this->assertSame(3, $routine->fresh()->blocks()->count());
     }
 
     #[Test]

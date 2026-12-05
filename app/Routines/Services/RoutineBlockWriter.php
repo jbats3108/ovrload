@@ -14,6 +14,7 @@ use App\Routines\Models\RoutineDropsetSegment;
 use App\Routines\Models\RoutineSetGroup;
 use App\Routines\Models\RoutineWarmUpStep;
 use App\Routines\Support\RoutineBlockShape;
+use App\Routines\Support\RoutineReferenceSet;
 use App\Shared\Data\WeightKgSegmentData;
 use App\Shared\Enums\BlockType;
 use App\Shared\Enums\SetGroupType;
@@ -33,7 +34,10 @@ final readonly class RoutineBlockWriter
         int $position,
         SyncRoutineBlockData $blockData,
         bool $isLastBlock = false,
+        ?RoutineReferenceSet $references = null,
     ): void {
+        $references ??= RoutineReferenceSet::forBlock($routine->user, $blockData);
+
         $blockType = $blockData->blockType();
         $isSuperset = $blockType === BlockType::Superset;
         $isCircuit = $blockType === BlockType::Circuit;
@@ -50,6 +54,7 @@ final readonly class RoutineBlockWriter
             $exercises,
             $isSuperset,
             $isCircuit,
+            $references,
         );
         $this->profiles->assertSharedProfileNotTampered($sharedProfile, $blockData, $steps);
         $sharedFingerprint = ExerciseProfileAssignment::sharedProfileFingerprint(
@@ -79,6 +84,7 @@ final readonly class RoutineBlockWriter
                 $isSuperset,
                 $isCircuit,
                 $sharedProfile,
+                $references,
             );
         }
 

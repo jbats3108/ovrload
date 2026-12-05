@@ -8,7 +8,7 @@ use App\Routines\Data\Editor\SyncRoutineBlockData;
 use App\Routines\Data\Editor\SyncRoutineData;
 use App\Routines\Exceptions\RoutineStaleException;
 use App\Routines\Models\Routine;
-use App\Routines\Models\RoutineBlock;
+use App\Routines\Support\RoutineReferenceSet;
 use App\Users\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -33,7 +33,9 @@ class RoutineEditorService
                 }
             }
 
-            $defaultProfile = $this->selectableProfileFromId($locked->user, $data->defaultExerciseProfileId);
+            $references = RoutineReferenceSet::forData($locked->user, $data);
+
+            $defaultProfile = $this->selectableProfileFromId($locked->user, $references, $data->defaultExerciseProfileId);
 
             $locked->update([
                 'name' => $data->name,
@@ -45,9 +47,7 @@ class RoutineEditorService
                     : $defaultProfile->id,
             ]);
 
-            $locked->blocks()->each(function (RoutineBlock $block): void {
-                $block->delete();
-            });
+            $locked->blocks()->delete();
 
             $blocks = ($data->blocks ?? [])
                 |> iterator_to_array(...)
@@ -56,32 +56,23 @@ class RoutineEditorService
 
             foreach ($blocks as $index => $blockData) {
                 /** @var SyncRoutineBlockData $blockData */
-                $this->blockWriter->create($locked, $index + 1, $blockData, $index === $lastIndex);
+                $this->blockWriter->create($locked, $index + 1, $blockData, $index === $lastIndex, $references);
             }
 
             return $locked->fresh(Routine::EDITOR_STRUCTURE) ?? $locked;
         });
     }
 
-    private function profileFromId(User $user, ?int $profileId): ?ExerciseProfile
-    {
+    private function selectableProfileFromId(
+        User $user,
+        RoutineReferenceSet $references,
+        ?int $profileId,
+    ): ?ExerciseProfile {
         if ($profileId === null) {
             return null;
         }
 
-        $profile = ExerciseProfile::query()->findOrFail($profileId);
-        $this->exerciseProfiles->assertAssignable($user, $profile);
-
-        return $profile;
-    }
-
-    private function selectableProfileFromId(User $user, ?int $profileId): ?ExerciseProfile
-    {
-        if ($profileId === null) {
-            return null;
-        }
-
-        $profile = $this->profileFromId($user, $profileId);
+        $profile = $references->profileOrFail($profileId);
         $this->exerciseProfiles->assertSelectable($user, $profile);
 
         return $profile;

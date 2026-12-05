@@ -4,11 +4,11 @@ namespace App\Routines\Services;
 
 use App\ExerciseProfiles\Models\ExerciseProfile;
 use App\ExerciseProfiles\Support\ExerciseProfileAssignment;
-use App\Exercises\Models\Exercise;
 use App\Routines\Data\Editor\SyncBlockExerciseData;
 use App\Routines\Models\RoutineBlock;
 use App\Routines\Models\RoutineBlockExercise;
 use App\Routines\Support\RoutineBlockShape;
+use App\Routines\Support\RoutineReferenceSet;
 use App\Shared\Enums\PrescriptionMode;
 use App\Users\Models\User;
 use InvalidArgumentException;
@@ -27,8 +27,9 @@ final readonly class RoutineBlockExerciseWriter
         bool $isSuperset,
         bool $isCircuit,
         ?ExerciseProfile $sharedProfile,
+        RoutineReferenceSet $references,
     ): void {
-        Exercise::assertAvailableFor($user, $exerciseData->exerciseId);
+        $references->assertExerciseAvailable($exerciseData->exerciseId);
 
         if ($isCircuit) {
             RoutineBlockShape::assertCircuitExercise($exerciseData);
@@ -48,11 +49,11 @@ final readonly class RoutineBlockExerciseWriter
             throw new InvalidArgumentException('Rep-based exercises require prescribed reps of at least 1.');
         }
 
-        $exerciseProfile = $isCircuit ? null : $this->profiles->profileFromId($user, $exerciseData->exerciseProfileId);
+        $exerciseProfile = $isCircuit ? null : $this->profiles->profileFromId($user, $exerciseData->exerciseProfileId, $references);
         $this->profiles->assertExerciseProfileNotTampered($exerciseProfile, $exerciseData, $isSuperset);
 
         if ($exerciseData->deloadExerciseId !== null) {
-            Exercise::assertAvailableFor($user, $exerciseData->deloadExerciseId);
+            $references->assertExerciseAvailable($exerciseData->deloadExerciseId);
         }
 
         $usesSupersetFingerprint = $isSuperset || $sharedProfile === null;
