@@ -12,8 +12,10 @@ use App\Shared\Enums\BlockType;
 use App\Shared\Enums\PrescriptionMode;
 use App\Shared\Enums\WarmUpWeightMode;
 use Database\Seeders\ExerciseProfileSeeder;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Helpers\RoutineEditorPayload;
 use Tests\Helpers\UserHelper;
@@ -754,5 +756,110 @@ class UpdateRoutineControllerTest extends TestCase
                 ->where('routine.blocks.0.exercises.1.prescription_mode', 'duration')
                 ->where('routine.blocks.0.exercises.1.prescribed_duration_seconds', 45)
             );
+    }
+
+    #[Test]
+    public function owner_update_rejects_an_unknown_exercise_id(): void
+    {
+        $routine = Routine::factory()->withUser($this->user)->create();
+
+        $this->actingAs($this->user)->put(route('routines.update', $routine), [
+            'name' => 'Unknown Exercise',
+            'blocks' => [
+                RoutineEditorPayload::block(999999),
+            ],
+        ])->assertSessionHasErrors('blocks.0.exercises.0.exercise_id');
+    }
+
+    #[Test]
+    public function owner_update_rejects_an_unknown_exercise_profile_id(): void
+    {
+        $routine = Routine::factory()->withUser($this->user)->create();
+        $exercise = Exercise::factory()->create();
+
+        $this->actingAs($this->user)->put(route('routines.update', $routine), [
+            'name' => 'Unknown Profile',
+            'blocks' => [
+                RoutineEditorPayload::block($exercise->id, [
+                    'exercise_profile_id' => 999999,
+                ]),
+            ],
+        ])->assertSessionHasErrors('blocks.0.exercises.0.exercise_profile_id');
+    }
+
+    #[Test]
+    public function owner_update_rejects_an_unknown_deload_exercise_id(): void
+    {
+        $routine = Routine::factory()->withUser($this->user)->create();
+        $exercise = Exercise::factory()->create();
+
+        $this->actingAs($this->user)->put(route('routines.update', $routine), [
+            'name' => 'Unknown Deload',
+            'blocks' => [
+                RoutineEditorPayload::block($exercise->id, [
+                    'deload_exercise_id' => 999999,
+                    'deload_working_weight_kg' => 40,
+                ]),
+            ],
+        ])->assertSessionHasErrors('blocks.0.exercises.0.deload_exercise_id');
+    }
+
+    #[Test]
+    public function owner_update_resolves_block_references_in_batches(): void
+    {
+        $routine = Routine::factory()->withUser($this->user)->create();
+        $exercises = Exercise::factory()->count(4)->create();
+
+        $blocks = $exercises
+            ->map(static fn (Exercise $exercise): array => RoutineEditorPayload::block($exercise->id))
+            ->all();
+
+        /** @var list<string> $queries */
+        $queries = [];
+        DB::listen(function (QueryExecuted $query) use (&$queries): void {
+            $queries[] = $query->sql;
+        });
+
+        $this->actingAs($this->user)->put(route('routines.update', $routine), [
+            'name' => 'Batched References',
+            'blocks' => $blocks,
+        ])->assertRedirect(route('routines.edit', $routine));
+
+        $perItemExists = array_filter(
+            $queries,
+            static fn (string $sql): bool => str_contains($sql, 'count(*) as') && str_contains($sql, 'aggregate'),
+        );
+        $this->assertSame([], array_values($perItemExists), 'Reference validation should not run one exists query per block exercise.');
+        $this->assertSame(4, $routine->fresh()->blocks()->count());
+    }
+
+    #[Test]
+    public function owner_update_batches_unknown_profile_reference_lookups(): void
+    {
+        $routine = Routine::factory()->withUser($this->user)->create();
+        $exercises = Exercise::factory()->count(3)->create();
+
+        $blocks = $exercises
+            ->map(static fn (Exercise $exercise): array => RoutineEditorPayload::block($exercise->id, [
+                'exercise_profile_id' => 999999,
+            ]))
+            ->all();
+
+        /** @var list<string> $queries */
+        $queries = [];
+        DB::listen(function (QueryExecuted $query) use (&$queries): void {
+            $queries[] = $query->sql;
+        });
+
+        $this->actingAs($this->user)->put(route('routines.update', $routine), [
+            'name' => 'Unknown Profiles',
+            'blocks' => $blocks,
+        ])->assertSessionHasErrors('blocks.0.exercises.0.exercise_profile_id');
+
+        $perItemExists = array_filter(
+            $queries,
+            static fn (string $sql): bool => str_contains($sql, 'count(*) as') && str_contains($sql, 'aggregate'),
+        );
+        $this->assertSame([], array_values($perItemExists), 'Reference validation should not run one exists query per block exercise.');
     }
 }

@@ -2,15 +2,12 @@
 
 namespace App\Routines\Data\Editor;
 
-use App\ExerciseProfiles\Models\ExerciseProfile;
-use App\Exercises\Models\Exercise;
 use App\Shared\Data\Validation\DeloadRepsFactor;
 use App\Shared\Data\Validation\DeloadWeightFactor;
 use App\Shared\Enums\PrescriptionMode;
 use App\Shared\Support\Weight;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Attributes\Validation\Different;
-use Spatie\LaravelData\Attributes\Validation\Exists;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
 use Spatie\LaravelData\Attributes\Validation\Nullable;
@@ -22,7 +19,6 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 class SyncBlockExerciseData extends Data
 {
     public function __construct(
-        #[Exists(Exercise::class, 'id')]
         public readonly int $exerciseId,
 
         #[Min(0)]
@@ -48,7 +44,7 @@ class SyncBlockExerciseData extends Data
         #[Nullable, Min(1), Max(100)]
         public readonly ?int $progressionTarget = null,
 
-        #[Nullable, Exists(ExerciseProfile::class, 'id')]
+        #[Nullable]
         public readonly ?int $exerciseProfileId = null,
 
         public readonly ?string $exerciseProfileFingerprint = null,
@@ -59,7 +55,7 @@ class SyncBlockExerciseData extends Data
         #[Nullable, DeloadRepsFactor]
         public readonly ?float $deloadRepsFactor = null,
 
-        #[Nullable, Exists(Exercise::class, 'id'), Different('exercise_id'), RequiredWith('deload_working_weight_kg')]
+        #[Nullable, Different('exercise_id'), RequiredWith('deload_working_weight_kg')]
         public readonly ?int $deloadExerciseId = null,
 
         #[Nullable, Min(0), RequiredWith('deload_exercise_id')]

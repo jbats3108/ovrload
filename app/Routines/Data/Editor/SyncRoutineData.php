@@ -3,9 +3,11 @@
 namespace App\Routines\Data\Editor;
 
 use App\ExerciseProfiles\Models\ExerciseProfile;
+use App\Routines\Data\Validation\RoutineBlockReferencesExist;
 use App\Shared\Data\Validation\DeloadEveryN;
 use App\Users\Enums\ProgressionStyle;
 use App\Users\Enums\ProgressiveMidBlock;
+use Illuminate\Validation\Validator;
 use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
@@ -52,5 +54,13 @@ class SyncRoutineData extends Data
     public static function prepareForPipeline(array $properties): array
     {
         return BlankRestSeconds::inRoutinePayload($properties);
+    }
+
+    #[Override]
+    public static function withValidator(Validator $validator): void
+    {
+        $validator->after(static function (Validator $validator): void {
+            (new RoutineBlockReferencesExist)->check($validator);
+        });
     }
 }
