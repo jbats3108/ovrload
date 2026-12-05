@@ -1,0 +1,54 @@
+# Version updates only — every bump opens a PR that runs ci.yml; nothing auto-merges.
+# Daily per ecosystem. Minor/patch arrive grouped so one review covers a whole bump; majors stay solo.
+version: 2
+
+updates:
+  # PHP packages: composer.json / composer.lock
+  - package-ecosystem: composer
+    directory: "/"
+    schedule:
+      interval: daily
+    open-pull-requests-limit: 10
+    groups:
+      # These three move in lockstep (see the 2026-12-05 sweep in docs/plan.md), so keep them in one PR.
+      php-static-analysis:
+        applies-to: version-updates
+        patterns:
+          - "larastan/larastan"
+          - "rector/rector"
+          - "phpstan/phpstan"
+      composer-minor-patch:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  # Frontend packages: package.json / package-lock.json
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: daily
+    open-pull-requests-limit: 10
+    groups:
+      npm-minor-patch:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+    ignore:
+      # Held at 22: .nvmrc and package.json engines (>=22 <23) pin Node 22.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # Held at 5.9: typescript-eslint's peer range stops below TypeScript 6.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+
+  # Actions used by .github/workflows/*
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: daily
