@@ -107,8 +107,9 @@ final readonly class WorkoutHistoryService
                 note: $data->note,
             );
         } elseif ($set->isDropset()) {
-            $set->reps = $data->reps;
-            $set->duration_seconds = $data->durationSeconds;
+            // Unsigned columns: `reps`/`duration_seconds` are `int<0, max>` for Larastan.
+            $set->reps = $data->reps === null ? null : max(0, $data->reps);
+            $set->duration_seconds = $data->durationSeconds === null ? null : max(0, $data->durationSeconds);
             $set->is_skipped = false;
             $set->note = self::normalizeNote($data->note);
         } else {

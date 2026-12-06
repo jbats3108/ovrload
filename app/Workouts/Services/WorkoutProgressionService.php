@@ -128,7 +128,8 @@ final class WorkoutProgressionService
                     continue;
                 }
 
-                $exercise->working_weight_g = $proposal->toWeightG;
+                // `working_weight_g` is unsigned, so Larastan types it as `int<0, max>`.
+                $exercise->working_weight_g = max(0, $proposal->toWeightG);
                 $exercise->save();
 
                 BumpRecord::query()->updateOrCreate(

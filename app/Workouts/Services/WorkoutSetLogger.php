@@ -30,6 +30,12 @@ final readonly class WorkoutSetLogger
         bool $isSkipped = false,
         ?string $note = null,
     ): void {
+        // These land in unsigned columns, which Larastan types as `int<0, max>`. Callers
+        // validate them with Spatie's `#[Min(0)]`, so re-narrow the local copies.
+        $reps = $reps === null ? null : max(0, $reps);
+        $weightGrams = $weightGrams === null ? null : max(0, $weightGrams);
+        $durationSeconds = $durationSeconds === null ? null : max(0, $durationSeconds);
+
         if ($isSkipped) {
             $set->replaceSegments([], $deleteExistingSegments);
             $set->reps = null;

@@ -409,13 +409,14 @@ final readonly class WorkoutSessionService
                 $oldIndexes = $remaining->pluck('set_index')->unique()->sort()->values();
                 $indexMap = [];
                 foreach ($oldIndexes as $newIndex => $oldIndex) {
-                    $indexMap[(int) $oldIndex] = $newIndex;
+                    // `set_index` is unsigned, so the remapped positions are `int<0, max>`.
+                    $indexMap[(int) $oldIndex] = max(0, $newIndex);
                 }
 
                 $needsRemap = $oldIndexes->contains(fn (mixed $oldIndex, int $newIndex): bool => (int) $oldIndex !== $newIndex);
 
                 if ($needsRemap) {
-                    $offset = ((int) $oldIndexes->max()) + 1;
+                    $offset = max(0, ((int) $oldIndexes->max()) + 1);
 
                     foreach ($remaining as $set) {
                         $set->set_index += $offset;
