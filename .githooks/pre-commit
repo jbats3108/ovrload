@@ -33,3 +33,14 @@ fi
 
 npm run lint:check
 npm run format:check
+
+# Secret scanning — skipped (with a hint) when gitleaks is not installed.
+if command -v gitleaks >/dev/null 2>&1; then
+    if gitleaks git --help >/dev/null 2>&1; then
+        gitleaks git --staged --redact --no-banner
+    else
+        gitleaks protect --staged --redact --no-banner
+    fi
+else
+    echo "pre-commit: gitleaks not installed — skipping secret scan (brew install gitleaks)" >&2
+fi

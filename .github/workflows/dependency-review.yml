@@ -1,0 +1,31 @@
+name: dependency-review
+
+on:
+  pull_request:
+    branches:
+      - develop
+      - main
+      - v2
+
+concurrency:
+  group: dependency-review-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    name: review
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # Fails a PR that introduces a vulnerable dependency. Advisory for now
+      # (needs the dependency graph, which is paywalled on private repos) —
+      # remove continue-on-error once the repo is public or GHAS is enabled.
+      - name: Dependency review
+        uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
+        continue-on-error: true
