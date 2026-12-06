@@ -34,7 +34,7 @@ jobs:
       actions: read
       contents: read
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       # PHP is not a CodeQL language — PHP SAST is covered by PHPStan in ci.yml.
       # The JavaScript/TypeScript extractor also picks up the .vue pages.
