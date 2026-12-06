@@ -224,15 +224,13 @@ jobs:
         with:
           node-version-file: .nvmrc
 
-      # Advisory for now: the prod trees are clean, but dev-only packages still
-      # carry low/moderate advisories. Flip to blocking once that backlog is cleared.
+      # Blocking: composer audit is clean, and npm audit only reports moderate
+      # dev-only advisories — the gate is --audit-level=high.
       - name: Composer audit
         run: composer audit --no-interaction
-        continue-on-error: true
 
       - name: npm audit
         run: npm audit --audit-level=high
-        continue-on-error: true
 
   deploy:
     name: deploy

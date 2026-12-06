@@ -21,11 +21,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      # Fails a PR that introduces a vulnerable dependency. Advisory for now
-      # (needs the dependency graph, which is paywalled on private repos) —
-      # remove continue-on-error once the repo is public or GHAS is enabled.
+      # Fails a PR that introduces a high-severity vulnerable dependency.
+      # The dependency graph is free on public repositories.
       - name: Dependency review
         uses: actions/dependency-review-action@v4
         with:
           fail-on-severity: high
-        continue-on-error: true
