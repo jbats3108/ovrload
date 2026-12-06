@@ -21,12 +21,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      # Advisory until the dependency graph is switched on for the repo:
-      # https://github.com/jbats3108/ovrload/settings/security_analysis
-      # (Dependency review errors out with "not supported on this repository"
-      # while the graph is disabled.) Once enabled, drop continue-on-error.
+      # A real gate: the repo's dependency graph is enabled and returns SBOMs.
+      # (A first-ever run can fail with "not supported on this repository" while
+      # the graph has no SBOM yet — re-run it in that case.)
       - name: Dependency review
         uses: actions/dependency-review-action@v4
         with:
           fail-on-severity: high
-        continue-on-error: true
