@@ -84,6 +84,19 @@ jobs:
       - name: Analyse PHP (PHPStan)
         run: composer analyse
 
+      # The Wayfinder route helpers are git-ignored, so the typecheck needs them
+      # generated first (same env bootstrap the test job uses).
+      - name: Generate Wayfinder route helpers
+        run: |
+          cp .env.example .env
+          sed -i \
+            -e 's/^DB_CONNECTION=.*/DB_CONNECTION=sqlite/' \
+            -e 's/^DB_DATABASE=.*/DB_DATABASE=database\/database.sqlite/' \
+            .env
+          touch database/database.sqlite
+          php artisan key:generate
+          php artisan wayfinder:generate --with-form
+
       - name: Typecheck frontend
         run: npm run typecheck
 
