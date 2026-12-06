@@ -35,7 +35,7 @@ class RegistrationInviteService
 
     public function accepts(string $token): bool
     {
-        return $this->isMasterInvite($token) || $this->findUsable($token) !== null;
+        return $this->isMasterInvite($token) || $this->findUsable($token) instanceof RegistrationInvite;
     }
 
     /**
@@ -83,7 +83,7 @@ class RegistrationInviteService
 
     public function consume(?RegistrationInvite $invite, User $user): void
     {
-        if ($invite === null) {
+        if (! $invite instanceof RegistrationInvite) {
             return;
         }
 

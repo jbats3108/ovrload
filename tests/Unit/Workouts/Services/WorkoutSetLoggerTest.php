@@ -44,6 +44,21 @@ class WorkoutSetLoggerTest extends TestCase
     }
 
     #[Test]
+    public function it_clamps_negative_values_to_zero(): void
+    {
+        $set = WorkoutSet::factory()->create();
+
+        $this->logger->applyLoggedValues($set, reps: -5, weightGrams: -1);
+        $set->save();
+
+        $fresh = $set->fresh();
+
+        // `reps` and `weight_g` are unsigned columns; negatives cannot be stored as-is.
+        $this->assertSame(0, $fresh->reps);
+        $this->assertSame(0, $fresh->weight_g);
+    }
+
+    #[Test]
     public function it_drops_reps_when_a_duration_is_logged(): void
     {
         $set = WorkoutSet::factory()->create();
@@ -162,7 +177,7 @@ class WorkoutSetLoggerTest extends TestCase
         $set = WorkoutSet::factory()->create();
 
         $this->expectException(WorkoutServiceException::class);
-        $this->expectExceptionMessage(WorkoutService::DROPSET_REQUIRES_SEGMENTS_ERROR);
+        $this->expectExceptionMessageIsOrContains(WorkoutService::DROPSET_REQUIRES_SEGMENTS_ERROR);
 
         $this->logger->applyLoggedValues($set, reps: 8, segmentWeightGrams: [90_000]);
     }
@@ -174,7 +189,7 @@ class WorkoutSetLoggerTest extends TestCase
         $this->addSegments($set, [80_000, 60_000]);
 
         $this->expectException(WorkoutServiceException::class);
-        $this->expectExceptionMessage(WorkoutService::PLANNED_DROPSET_REQUIRES_SEGMENTS_ERROR);
+        $this->expectExceptionMessageIsOrContains(WorkoutService::PLANNED_DROPSET_REQUIRES_SEGMENTS_ERROR);
 
         $this->logger->applyLoggedValues($set->load('segments'), reps: 8);
     }

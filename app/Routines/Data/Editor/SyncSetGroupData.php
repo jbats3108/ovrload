@@ -43,7 +43,7 @@ class SyncSetGroupData extends Data
      */
     public function dropsetList(): array
     {
-        if ($this->dropsets === null) {
+        if (! $this->dropsets instanceof DataCollection) {
             return [];
         }
 

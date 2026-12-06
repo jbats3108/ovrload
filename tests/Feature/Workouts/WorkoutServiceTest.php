@@ -291,7 +291,7 @@ class WorkoutServiceTest extends TestCase
         $this->seedPlayableRoutineBlock($other, restSeconds: null);
 
         $this->expectException(WorkoutServiceException::class);
-        $this->expectExceptionMessage(WorkoutService::ALREADY_IN_PROGRESS_ERROR);
+        $this->expectExceptionMessageIsOrContains(WorkoutService::ALREADY_IN_PROGRESS_ERROR);
 
         $this->workoutService->createWorkout($other);
     }
@@ -347,7 +347,7 @@ class WorkoutServiceTest extends TestCase
         $block->load(['workout', 'workingSetGroup.sets']);
 
         $this->expectException(WorkoutServiceException::class);
-        $this->expectExceptionMessage(WorkoutService::WORKOUT_NOT_IN_PROGRESS_ERROR);
+        $this->expectExceptionMessageIsOrContains(WorkoutService::WORKOUT_NOT_IN_PROGRESS_ERROR);
 
         $this->workoutService->completeSet($set, reps: 5, weightGrams: 80000);
     }
@@ -363,7 +363,7 @@ class WorkoutServiceTest extends TestCase
         $block->setRelation('workout', $workout->fresh());
 
         $this->expectException(WorkoutServiceException::class);
-        $this->expectExceptionMessage(WorkoutService::WORKOUT_NOT_IN_PROGRESS_ERROR);
+        $this->expectExceptionMessageIsOrContains(WorkoutService::WORKOUT_NOT_IN_PROGRESS_ERROR);
 
         $this->workoutService->addWorkingSet($block);
     }
@@ -441,7 +441,7 @@ class WorkoutServiceTest extends TestCase
             ->firstOrFail();
 
         $this->expectException(WorkoutServiceException::class);
-        $this->expectExceptionMessage(WorkoutService::CANNOT_REMOVE_LAST_WORKING_SET_ERROR);
+        $this->expectExceptionMessageIsOrContains(WorkoutService::CANNOT_REMOVE_LAST_WORKING_SET_ERROR);
 
         $this->workoutService->removeWorkingSetRound($set);
     }
@@ -580,7 +580,7 @@ class WorkoutServiceTest extends TestCase
         $this->workoutService->completeSet($set, reps: 6, weightGrams: 80000);
 
         $this->expectException(WorkoutServiceException::class);
-        $this->expectExceptionMessage(WorkoutService::NOTHING_TO_SKIP_IN_BLOCK_ERROR);
+        $this->expectExceptionMessageIsOrContains(WorkoutService::NOTHING_TO_SKIP_IN_BLOCK_ERROR);
 
         $this->workoutService->skipRestOfBlock($workout->blocks->first()->fresh(['setGroups.sets', 'workout']));
     }
@@ -594,7 +594,7 @@ class WorkoutServiceTest extends TestCase
         $this->workoutService->finishWorkout($workout);
 
         $this->expectException(WorkoutServiceException::class);
-        $this->expectExceptionMessage(WorkoutService::WORKOUT_NOT_IN_PROGRESS_ERROR);
+        $this->expectExceptionMessageIsOrContains(WorkoutService::WORKOUT_NOT_IN_PROGRESS_ERROR);
 
         $this->workoutService->skipRestOfBlock($workout->blocks->first()->fresh(['setGroups.sets', 'workout']));
     }
@@ -629,7 +629,7 @@ class WorkoutServiceTest extends TestCase
         $this->workoutService->completeSet($set, reps: 5, weightGrams: 80000);
 
         $this->expectException(WorkoutServiceException::class);
-        $this->expectExceptionMessage(WorkoutService::BLOCK_ALREADY_STARTED_ERROR);
+        $this->expectExceptionMessageIsOrContains(WorkoutService::BLOCK_ALREADY_STARTED_ERROR);
 
         $this->workoutService->parkBlockForLater($first->fresh(['setGroups.sets', 'workout.blocks.setGroups.sets']));
     }
@@ -643,7 +643,7 @@ class WorkoutServiceTest extends TestCase
         $block = $workout->blocks->first();
 
         $this->expectException(WorkoutServiceException::class);
-        $this->expectExceptionMessage(WorkoutService::NO_LATER_GROUP_TO_DO_ERROR);
+        $this->expectExceptionMessageIsOrContains(WorkoutService::NO_LATER_GROUP_TO_DO_ERROR);
 
         $this->workoutService->parkBlockForLater($block->fresh(['setGroups.sets', 'workout.blocks.setGroups.sets']));
     }
@@ -734,7 +734,7 @@ class WorkoutServiceTest extends TestCase
         $this->workoutService->finishWorkout($workout);
 
         $this->expectException(WorkoutServiceException::class);
-        $this->expectExceptionMessage(WorkoutService::WORKOUT_NOT_IN_PROGRESS_ERROR);
+        $this->expectExceptionMessageIsOrContains(WorkoutService::WORKOUT_NOT_IN_PROGRESS_ERROR);
 
         $this->workoutService->finishWorkout($workout->fresh());
     }
@@ -748,7 +748,7 @@ class WorkoutServiceTest extends TestCase
         $this->workoutService->finishWorkout($workout);
 
         $this->expectException(WorkoutServiceException::class);
-        $this->expectExceptionMessage(WorkoutService::WORKOUT_NOT_IN_PROGRESS_ERROR);
+        $this->expectExceptionMessageIsOrContains(WorkoutService::WORKOUT_NOT_IN_PROGRESS_ERROR);
 
         $this->workoutService->discardWorkout($workout->fresh());
     }
@@ -940,7 +940,7 @@ class WorkoutServiceTest extends TestCase
             ->firstOrFail();
 
         $this->expectException(WorkoutServiceException::class);
-        $this->expectExceptionMessage(WorkoutService::NOT_A_DROPSET_ERROR);
+        $this->expectExceptionMessageIsOrContains(WorkoutService::NOT_A_DROPSET_ERROR);
 
         $this->workoutService->demoteFromDropset($set);
     }
@@ -968,7 +968,7 @@ class WorkoutServiceTest extends TestCase
         $routineBlock = $workout->blocks->first()->load('workout');
 
         $this->expectException(WorkoutServiceException::class);
-        $this->expectExceptionMessage(WorkoutService::AD_HOC_BLOCK_ONLY_ERROR);
+        $this->expectExceptionMessageIsOrContains(WorkoutService::AD_HOC_BLOCK_ONLY_ERROR);
 
         $this->workoutService->removeAdHocBlock($routineBlock);
     }
@@ -989,7 +989,7 @@ class WorkoutServiceTest extends TestCase
         $this->workoutService->completeSet($set, reps: 6, weightGrams: 80000);
 
         $this->expectException(WorkoutServiceException::class);
-        $this->expectExceptionMessage(WorkoutService::AD_HOC_BLOCK_HAS_LOGGED_SETS_ERROR);
+        $this->expectExceptionMessageIsOrContains(WorkoutService::AD_HOC_BLOCK_HAS_LOGGED_SETS_ERROR);
 
         $this->workoutService->removeAdHocBlock($adHocBlock->fresh(['workout']));
     }
@@ -1006,7 +1006,7 @@ class WorkoutServiceTest extends TestCase
         $adHocBlock->setRelation('workout', $workout->fresh());
 
         $this->expectException(WorkoutServiceException::class);
-        $this->expectExceptionMessage(WorkoutService::WORKOUT_NOT_IN_PROGRESS_ERROR);
+        $this->expectExceptionMessageIsOrContains(WorkoutService::WORKOUT_NOT_IN_PROGRESS_ERROR);
 
         $this->workoutService->removeAdHocBlock($adHocBlock);
     }
@@ -1426,7 +1426,7 @@ class WorkoutServiceTest extends TestCase
 
         // Attempting to remove round 0 must fail
         $this->expectException(WorkoutServiceException::class);
-        $this->expectExceptionMessage(WorkoutService::SET_ALREADY_COMPLETED_ERROR);
+        $this->expectExceptionMessageIsOrContains(WorkoutService::SET_ALREADY_COMPLETED_ERROR);
 
         $this->workoutService->removeWorkingSetRound($setsRound0[1]);
     }
@@ -1540,7 +1540,7 @@ class WorkoutServiceTest extends TestCase
         ]);
 
         $this->expectException(WorkoutServiceException::class);
-        $this->expectExceptionMessage(WorkoutService::PLANNED_DROPSET_REQUIRES_SEGMENTS_ERROR);
+        $this->expectExceptionMessageIsOrContains(WorkoutService::PLANNED_DROPSET_REQUIRES_SEGMENTS_ERROR);
 
         $this->workoutService->createHistoricalWorkout(
             $routine,

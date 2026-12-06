@@ -6,6 +6,7 @@ use App\Routines\Data\RoutineBlockStructureData;
 use App\Routines\Models\Routine;
 use App\Routines\Models\RoutineBlock;
 use App\Routines\Models\RoutineBlockExercise;
+use App\Routines\Models\RoutineSetGroup;
 use App\Shared\Enums\PrescriptionMode;
 use App\Shared\Enums\WarmUpWeightMode;
 use App\Shared\Support\Weight;
@@ -82,15 +83,15 @@ class RoutineEditorPageData extends Data
                     DataCollection::class,
                 ),
                 working: new SyncSetGroupData(
-                    setCount: $working !== null ? $working->set_count : 3,
-                    restSeconds: $working !== null ? $working->rest_seconds : 120,
+                    setCount: $working instanceof RoutineSetGroup ? $working->set_count : 3,
+                    restSeconds: $working instanceof RoutineSetGroup ? $working->rest_seconds : 120,
                     dropsets: $structure->dropsets,
                 ),
                 warmUp: new SyncWarmUpData(
-                    setCount: $warmUp !== null ? $warmUp->set_count : 0,
-                    restSeconds: $warmUp !== null ? $warmUp->rest_seconds : 60,
+                    setCount: $warmUp instanceof RoutineSetGroup ? $warmUp->set_count : 0,
+                    restSeconds: $warmUp instanceof RoutineSetGroup ? $warmUp->rest_seconds : 60,
                     steps: SyncWarmUpStepData::collect(
-                        $warmUp !== null
+                        $warmUp instanceof RoutineSetGroup
                             ? $warmUp->warmUpSteps->map(fn ($step): SyncWarmUpStepData => new SyncWarmUpStepData(
                                 mode: $step->weight_mode ?? WarmUpWeightMode::Percent,
                                 percent: $step->percent_of_working !== null ? (int) $step->percent_of_working : null,

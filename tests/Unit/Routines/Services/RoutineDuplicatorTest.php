@@ -240,7 +240,7 @@ class RoutineDuplicatorTest extends TestCase
         ]);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("Exercise {$foreign->id} is not available for this routine.");
+        $this->expectExceptionMessageIsOrContains("Exercise {$foreign->id} is not available for this routine.");
 
         $this->duplicator->duplicate($source, $owner);
     }

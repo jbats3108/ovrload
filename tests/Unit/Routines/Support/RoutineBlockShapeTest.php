@@ -63,7 +63,7 @@ class RoutineBlockShapeTest extends TestCase
     public function assert_rejects_single_with_wrong_exercise_count(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A non-superset must have exactly one exercise.');
+        $this->expectExceptionMessageIsOrContains('A non-superset must have exactly one exercise.');
 
         RoutineBlockShape::assert(
             BlockType::Single,
@@ -78,7 +78,7 @@ class RoutineBlockShapeTest extends TestCase
     public function assert_rejects_superset_with_wrong_exercise_count(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A superset must have exactly two exercises.');
+        $this->expectExceptionMessageIsOrContains('A superset must have exactly two exercises.');
 
         RoutineBlockShape::assert(
             BlockType::Superset,
@@ -115,7 +115,7 @@ class RoutineBlockShapeTest extends TestCase
     public function assert_rejects_circuit_with_no_exercises(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A circuit must have at least one exercise.');
+        $this->expectExceptionMessageIsOrContains('A circuit must have at least one exercise.');
 
         RoutineBlockShape::assert(
             BlockType::Circuit,
@@ -130,7 +130,7 @@ class RoutineBlockShapeTest extends TestCase
     public function assert_rejects_timed_exercises_on_supersets(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Timed exercises are not supported on supersets.');
+        $this->expectExceptionMessageIsOrContains('Timed exercises are not supported on supersets.');
 
         RoutineBlockShape::assert(
             BlockType::Superset,
@@ -145,7 +145,7 @@ class RoutineBlockShapeTest extends TestCase
     public function assert_rejects_dropsets_on_timed_singles(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Dropsets are not supported on timed exercises.');
+        $this->expectExceptionMessageIsOrContains('Dropsets are not supported on timed exercises.');
 
         RoutineBlockShape::assert(
             BlockType::Single,
@@ -160,7 +160,7 @@ class RoutineBlockShapeTest extends TestCase
     public function assert_timed_exercise_rejects_progression_target(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Automatic progression targets are not supported on timed exercises.');
+        $this->expectExceptionMessageIsOrContains('Automatic progression targets are not supported on timed exercises.');
 
         RoutineBlockShape::assertTimedExercise($this->timedExercise(progressionTarget: 8));
     }
@@ -169,7 +169,7 @@ class RoutineBlockShapeTest extends TestCase
     public function assert_timed_exercise_rejects_achievement_floor(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Achievement floor overrides are not supported on timed exercises.');
+        $this->expectExceptionMessageIsOrContains('Achievement floor overrides are not supported on timed exercises.');
 
         RoutineBlockShape::assertTimedExercise($this->timedExercise(achievementFloor: 5));
     }
@@ -178,7 +178,7 @@ class RoutineBlockShapeTest extends TestCase
     public function assert_rejects_shared_profile_on_circuits(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Shared exercise profiles are not supported on circuits.');
+        $this->expectExceptionMessageIsOrContains('Shared exercise profiles are not supported on circuits.');
 
         RoutineBlockShape::assert(
             BlockType::Circuit,
@@ -193,7 +193,7 @@ class RoutineBlockShapeTest extends TestCase
     public function assert_rejects_dropsets_on_supersets(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Dropsets are not supported on supersets.');
+        $this->expectExceptionMessageIsOrContains('Dropsets are not supported on supersets.');
 
         RoutineBlockShape::assert(
             BlockType::Superset,
@@ -208,7 +208,7 @@ class RoutineBlockShapeTest extends TestCase
     public function assert_rejects_dropsets_on_circuits(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Dropsets are not supported on circuits.');
+        $this->expectExceptionMessageIsOrContains('Dropsets are not supported on circuits.');
 
         RoutineBlockShape::assert(
             BlockType::Circuit,
@@ -223,7 +223,7 @@ class RoutineBlockShapeTest extends TestCase
     public function assert_rejects_warm_up_steps_on_circuits(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Warm-up steps are not supported on circuits.');
+        $this->expectExceptionMessageIsOrContains('Warm-up steps are not supported on circuits.');
 
         RoutineBlockShape::assert(
             BlockType::Circuit,
@@ -238,7 +238,7 @@ class RoutineBlockShapeTest extends TestCase
     public function assert_circuit_exercise_rejects_profile_assignment(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Exercise profiles are not supported on circuits.');
+        $this->expectExceptionMessageIsOrContains('Exercise profiles are not supported on circuits.');
 
         RoutineBlockShape::assertCircuitExercise($this->exercise(exerciseProfileId: 3));
     }
@@ -247,7 +247,7 @@ class RoutineBlockShapeTest extends TestCase
     public function assert_circuit_exercise_rejects_deload_alternate(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Deload alternate exercises are not supported on circuits.');
+        $this->expectExceptionMessageIsOrContains('Deload alternate exercises are not supported on circuits.');
 
         RoutineBlockShape::assertCircuitExercise($this->exercise(deloadExerciseId: 2, deloadWorkingWeightKg: 40.0));
     }
@@ -256,7 +256,7 @@ class RoutineBlockShapeTest extends TestCase
     public function assert_circuit_exercise_rejects_progression_target(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Automatic progression targets are not supported on circuits.');
+        $this->expectExceptionMessageIsOrContains('Automatic progression targets are not supported on circuits.');
 
         RoutineBlockShape::assertCircuitExercise($this->exercise(progressionTarget: 8));
     }
@@ -265,7 +265,7 @@ class RoutineBlockShapeTest extends TestCase
     public function assert_circuit_exercise_rejects_achievement_floor(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Achievement floor overrides are not supported on circuits.');
+        $this->expectExceptionMessageIsOrContains('Achievement floor overrides are not supported on circuits.');
 
         RoutineBlockShape::assertCircuitExercise($this->exercise(achievementFloor: 5));
     }

@@ -42,7 +42,7 @@ class SyncRoutineBlockData extends Data
 
     public function blockType(): BlockType
     {
-        if ($this->type !== null) {
+        if ($this->type instanceof BlockType) {
             return $this->type;
         }
 

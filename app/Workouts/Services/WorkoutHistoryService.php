@@ -11,6 +11,7 @@ use App\Workouts\Exceptions\WorkoutServiceException;
 use App\Workouts\Models\Workout;
 use App\Workouts\Models\WorkoutSet;
 use Illuminate\Support\Facades\DB;
+use Spatie\LaravelData\DataCollection;
 
 final readonly class WorkoutHistoryService
 {
@@ -96,7 +97,7 @@ final readonly class WorkoutHistoryService
                 isSkipped: true,
                 note: null,
             );
-        } elseif ($data->segments !== null) {
+        } elseif ($data->segments instanceof DataCollection) {
             $this->setLogger->applyLoggedValues(
                 $set,
                 reps: $data->reps,
@@ -106,8 +107,9 @@ final readonly class WorkoutHistoryService
                 note: $data->note,
             );
         } elseif ($set->isDropset()) {
-            $set->reps = $data->reps;
-            $set->duration_seconds = $data->durationSeconds;
+            // Unsigned columns: `reps`/`duration_seconds` are `int<0, max>` for Larastan.
+            $set->reps = $data->reps === null ? null : max(0, $data->reps);
+            $set->duration_seconds = $data->durationSeconds === null ? null : max(0, $data->durationSeconds);
             $set->is_skipped = false;
             $set->note = self::normalizeNote($data->note);
         } else {
@@ -122,9 +124,7 @@ final readonly class WorkoutHistoryService
             );
         }
 
-        if ($set->completed_at === null) {
-            $set->completed_at = now();
-        }
+        $set->completed_at ??= now();
 
         $set->save();
     }

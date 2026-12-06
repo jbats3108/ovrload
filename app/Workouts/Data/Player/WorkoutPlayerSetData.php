@@ -74,7 +74,7 @@ class WorkoutPlayerSetData extends Data
 
         $targetWeightG = null;
         if (! $isDropset) {
-            if ($groupType === SetGroupType::WarmUp && $warmUpStep !== null) {
+            if ($groupType === SetGroupType::WarmUp && $warmUpStep instanceof WorkoutWarmUpStep) {
                 $mode = $warmUpStep->weight_mode ?? WarmUpWeightMode::Percent;
                 $targetWeightG = WarmUpStepSupport::targetWeightG(
                     $mode,
@@ -98,7 +98,7 @@ class WorkoutPlayerSetData extends Data
             groupType: $groupType->value,
             targetWeightKg: $targetWeightG !== null ? Weight::gramsToKg($targetWeightG) : null,
             targetReps: $groupType === SetGroupType::WarmUp
-                ? ($warmUpStep !== null ? $warmUpStep->reps : null)
+                ? ($warmUpStep?->reps)
                 : $prescribedReps,
             loggedWeightKg: $set->weight_g !== null ? Weight::gramsToKg($set->weight_g) : null,
             note: $set->note,
@@ -107,7 +107,7 @@ class WorkoutPlayerSetData extends Data
             completed: $set->completed_at !== null,
             restSeconds: $restSeconds,
             hasSetupAfter: $groupType === SetGroupType::WarmUp
-                && $warmUpStep !== null
+                && $warmUpStep instanceof WorkoutWarmUpStep
                 && (bool) $warmUpStep->has_setup_after,
             isDropset: $isDropset,
             segments: WorkoutPlayerSetSegmentData::collect($segments, DataCollection::class),

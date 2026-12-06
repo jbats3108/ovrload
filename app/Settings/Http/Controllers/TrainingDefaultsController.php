@@ -16,6 +16,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\LaravelData\DataCollection;
 
 class TrainingDefaultsController extends Controller
 {
@@ -43,7 +44,7 @@ class TrainingDefaultsController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        $steps = $data->warmUpStepsDefault === null
+        $steps = ! $data->warmUpStepsDefault instanceof DataCollection
             ? []
             : array_values(array_map(
                 static fn ($step): array => WarmUpStepSupport::toStorage(
@@ -64,11 +65,13 @@ class TrainingDefaultsController extends Controller
 
         $user->warm_up_steps_default = $steps;
         $user->warm_up_defaults_scope = $data->warmUpDefaultsScope;
-        $user->achievement_floor_default = $data->achievementFloorDefault;
-        $user->progression_target_default = $data->progressionTargetDefault;
+        // These columns are unsigned, so Larastan types them as `int<0, max>`; the Data
+        // object already bounds them with `#[Min(1)]`/`#[Max(100)]`.
+        $user->achievement_floor_default = $data->achievementFloorDefault === null ? null : max(0, $data->achievementFloorDefault);
+        $user->progression_target_default = max(0, $data->progressionTargetDefault);
         $user->progression_style_default = $data->progressionStyleDefault;
         $user->progressive_mid_block_default = $data->progressiveMidBlockDefault;
-        $user->deload_every_n_default = $data->deloadEveryNDefault;
+        $user->deload_every_n_default = max(0, $data->deloadEveryNDefault);
         $user->save();
 
         return redirect()

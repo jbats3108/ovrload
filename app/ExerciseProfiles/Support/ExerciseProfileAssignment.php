@@ -14,7 +14,7 @@ final class ExerciseProfileAssignment
 
     public static function exerciseFingerprint(?ExerciseProfile $profile, bool $useSupersetRules): ?string
     {
-        if ($profile === null) {
+        if (! $profile instanceof ExerciseProfile) {
             return null;
         }
 
@@ -30,7 +30,7 @@ final class ExerciseProfileAssignment
 
     public static function sharedProfileFingerprint(?ExerciseProfile $profile, ?string $incoming): ?string
     {
-        if ($profile === null) {
+        if (! $profile instanceof ExerciseProfile) {
             return null;
         }
 

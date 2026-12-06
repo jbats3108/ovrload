@@ -57,7 +57,7 @@ class UpdateHistoryWorkingSetData extends Data
      */
     public function segmentWeightGrams(): ?array
     {
-        if ($this->segments === null) {
+        if (! $this->segments instanceof DataCollection) {
             return null;
         }
 

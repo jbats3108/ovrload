@@ -58,12 +58,12 @@ final readonly class RoutineBlockExerciseWriter
             $references->assertExerciseAvailable($exerciseData->deloadExerciseId);
         }
 
-        $usesSupersetFingerprint = $isSuperset || $sharedProfile === null;
+        $usesSupersetFingerprint = $isSuperset || ! $sharedProfile instanceof ExerciseProfile;
         $exerciseFingerprint = ExerciseProfileAssignment::exerciseFingerprint(
             $exerciseProfile,
             $usesSupersetFingerprint,
         );
-        $exerciseAssignmentIsCurrent = $exerciseProfile !== null
+        $exerciseAssignmentIsCurrent = $exerciseProfile instanceof ExerciseProfile
             && ExerciseProfileAssignment::assignmentIsCurrent(
                 $exerciseData->exerciseProfileFingerprint,
                 $exerciseFingerprint,
@@ -116,7 +116,7 @@ final readonly class RoutineBlockExerciseWriter
             return $exerciseData->deloadWeightFactor;
         }
 
-        if ($exerciseProfile !== null) {
+        if ($exerciseProfile instanceof ExerciseProfile) {
             return (float) $exerciseProfile->deload_weight_factor;
         }
 
@@ -129,7 +129,7 @@ final readonly class RoutineBlockExerciseWriter
             return $exerciseData->deloadRepsFactor;
         }
 
-        if ($exerciseProfile !== null) {
+        if ($exerciseProfile instanceof ExerciseProfile) {
             return (float) $exerciseProfile->deload_reps_factor;
         }
 
@@ -148,7 +148,7 @@ final readonly class RoutineBlockExerciseWriter
         SyncBlockExerciseData $data,
         bool $assignmentIsCurrent,
     ): ?bool {
-        if ($profile === null || ! $assignmentIsCurrent) {
+        if (! $profile instanceof ExerciseProfile || ! $assignmentIsCurrent) {
             return $data->floorIsDerived;
         }
 

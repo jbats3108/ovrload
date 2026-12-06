@@ -10,7 +10,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Mail\PendingMail;
 use Illuminate\Support\Facades\Mail;
 use Mockery;
-use Mockery\Expectation;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -210,7 +209,6 @@ class RegistrationInviteServiceTest extends TestCase
     {
         $pending = Mockery::mock(PendingMail::class);
         $sendExpectation = $pending->shouldReceive('send');
-        assert($sendExpectation instanceof Expectation);
         $sendExpectation->once()->andThrow(new RuntimeException('smtp down'));
         Mail::shouldReceive('to')->once()->with('buddy@example.com')->andReturn($pending);
 
