@@ -139,6 +139,11 @@
             "Composer\\Config::disableProcessTimeout",
             "@quality-fix",
             "@analyse"
+        ],
+        "check": [
+            "Composer\\Config::disableProcessTimeout",
+            "@lint:check",
+            "@analyse"
         ]
     },
     "scripts-descriptions": {

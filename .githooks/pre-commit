@@ -26,13 +26,12 @@ mapfile -t staged_fe < <(git diff --cached --name-only --diff-filter=ACMR -- \
     '*.js' '*.ts' '*.vue' '*.css' '*.mjs' '*.cjs' || true)
 
 if ((${#staged_fe[@]} > 0)); then
+    # Lint and format the staged files only; the full-repo lint:check /
+    # format:check run in CI, and they were the slow part of this hook.
     npx eslint --fix "${staged_fe[@]}"
     npx prettier --write "${staged_fe[@]}"
     git add -- "${staged_fe[@]}"
 fi
-
-npm run lint:check
-npm run format:check
 
 # Secret scanning — skipped (with a hint) when gitleaks is not installed.
 if command -v gitleaks >/dev/null 2>&1; then
