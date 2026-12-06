@@ -37,6 +37,14 @@ jobs:
         with:
           php-version: '8.5'
 
+      - name: Cache Composer downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: |
+            composer-${{ runner.os }}-
+
       - name: Setup Node
         uses: actions/setup-node@v5
         with:
@@ -71,13 +79,13 @@ jobs:
         # Fork PRs cannot push unless "Allow edits by maintainers" is enabled.
         continue-on-error: true
 
-      - name: Analyse PHP (PHPStan, advisory)
+      # Blocking: the level 7 baseline is clean. Ratchet phpstan.neon level up as
+      # the remaining nullable-Model test noise is cleared (level 8 currently: ~992 errors).
+      - name: Analyse PHP (PHPStan)
         run: composer analyse
-        continue-on-error: true
 
-      - name: Typecheck frontend (advisory)
+      - name: Typecheck frontend
         run: npm run typecheck
-        continue-on-error: true
 
   test:
     name: test
@@ -96,6 +104,14 @@ jobs:
           php-version: '8.5'
           tools: composer:v2
           coverage: pcov
+
+      - name: Cache Composer downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: |
+            composer-${{ runner.os }}-
 
       - name: Setup Node
         uses: actions/setup-node@v5
@@ -137,6 +153,14 @@ jobs:
 
       - name: Frontend unit tests
         run: npm run test
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            playwright-${{ runner.os }}-
 
       - name: Install Playwright browsers
         run: npx playwright install chromium --with-deps
@@ -184,6 +208,32 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+  security:
+    name: security
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+
+      # Advisory for now: the prod trees are clean, but dev-only packages still
+      # carry low/moderate advisories. Flip to blocking once that backlog is cleared.
+      - name: Composer audit
+        run: composer audit --no-interaction
+        continue-on-error: true
+
+      - name: npm audit
+        run: npm audit --audit-level=high
+        continue-on-error: true
+
   deploy:
     name: deploy
     runs-on: ubuntu-latest
@@ -196,9 +246,9 @@ jobs:
           DEPLOY_HOOK: ${{ secrets.LARAVEL_CLOUD_DEPLOY_HOOK }}
         run: |
           if [[ -z "${DEPLOY_HOOK}" ]]; then
-            echo "LARAVEL_CLOUD_DEPLOY_HOOK is not configured."
-            echo "Disable Laravel Cloud push-to-deploy and add this secret to gate deployments on CI."
-            exit 0
+            echo "::error::LARAVEL_CLOUD_DEPLOY_HOOK is not configured."
+            echo "Disable Laravel Cloud push-to-deploy and add this secret so deployments stay gated on CI."
+            exit 1
           fi
 
           curl --fail --silent --show-error \
