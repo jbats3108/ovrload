@@ -69,7 +69,7 @@ final readonly class WorkoutSetLogger
             $set->plate_stack = $plateStack;
         }
 
-        $set->completed_at = $completedAt !== null ? Carbon::instance($completedAt) : now();
+        $set->completed_at = $completedAt instanceof CarbonInterface ? Carbon::instance($completedAt) : now();
     }
 
     private static function normalizeNote(?string $note): ?string

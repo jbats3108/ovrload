@@ -105,7 +105,7 @@ final readonly class WorkoutService
                 // Serialize starts per user so concurrent requests cannot both pass the check.
                 User::query()->whereKey($routine->user_id)->lockForUpdate()->firstOrFail();
 
-                if ($this->inProgressFor($routine->user) !== null) {
+                if ($this->inProgressFor($routine->user) instanceof Workout) {
                     throw new WorkoutServiceException(self::ALREADY_IN_PROGRESS_ERROR);
                 }
 

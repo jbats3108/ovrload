@@ -57,7 +57,7 @@ class RoutineSummaryBlockData extends Data
         $leadEquipment = $lead instanceof RoutineBlockExercise ? $lead->exercise?->equipment : null;
 
         $warmUpData = null;
-        if ($warmUp !== null && $warmUp->warmUpSteps->isNotEmpty()) {
+        if ($warmUp instanceof RoutineSetGroup && $warmUp->warmUpSteps->isNotEmpty()) {
             $steps = [];
             foreach ($warmUp->warmUpSteps as $step) {
                 $steps[] = RoutineSummaryWarmUpStepData::fromStep(

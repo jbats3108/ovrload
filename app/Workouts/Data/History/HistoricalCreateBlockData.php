@@ -5,6 +5,7 @@ namespace App\Workouts\Data\History;
 use App\Routines\Data\RoutineBlockStructureData;
 use App\Routines\Models\RoutineBlock;
 use App\Routines\Models\RoutineBlockExercise;
+use App\Routines\Models\RoutineSetGroup;
 use App\Shared\Enums\WarmUpWeightMode;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
@@ -44,7 +45,7 @@ class HistoricalCreateBlockData extends Data
         $workingGroup = $structure->workingGroup;
         $warmUpGroup = $structure->warmUpGroup;
 
-        $setCount = $workingGroup !== null ? $workingGroup->set_count : 1;
+        $setCount = $workingGroup instanceof RoutineSetGroup ? $workingGroup->set_count : 1;
         $segmentsByIndex = $workingGroup?->dropsetSegments->groupBy('set_index') ?? collect();
 
         $workingSets = collect();
@@ -61,7 +62,7 @@ class HistoricalCreateBlockData extends Data
         }
 
         $warmUps = collect();
-        if ($warmUpGroup !== null) {
+        if ($warmUpGroup instanceof RoutineSetGroup) {
             foreach ($warmUpGroup->warmUpSteps->sortBy('position')->values() as $step) {
                 $setIndex = max(0, $step->position - 1);
                 foreach ($structure->blockExercises as $exercise) {

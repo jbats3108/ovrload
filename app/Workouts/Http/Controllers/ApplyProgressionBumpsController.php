@@ -5,6 +5,7 @@ namespace App\Workouts\Http\Controllers;
 use App\Shared\Http\Controllers\Controller;
 use App\Workouts\Data\Progression\ApplyBumpsData;
 use App\Workouts\Data\Progression\BumpProposalData;
+use App\Workouts\Data\Progression\ProgressionSessionData;
 use App\Workouts\Data\Progression\UndoBumpProposalData;
 use App\Workouts\Models\Workout;
 use App\Workouts\Services\WorkoutProgressionService;
@@ -19,7 +20,7 @@ class ApplyProgressionBumpsController extends Controller
     ): RedirectResponse {
         $session = $progressionService->pullProgressionSession($workout);
 
-        if ($session === null) {
+        if (! $session instanceof ProgressionSessionData) {
             return redirect()->route('dashboard');
         }
 

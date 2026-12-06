@@ -16,6 +16,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\LaravelData\DataCollection;
 
 class TrainingDefaultsController extends Controller
 {
@@ -43,7 +44,7 @@ class TrainingDefaultsController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        $steps = $data->warmUpStepsDefault === null
+        $steps = ! $data->warmUpStepsDefault instanceof DataCollection
             ? []
             : array_values(array_map(
                 static fn ($step): array => WarmUpStepSupport::toStorage(

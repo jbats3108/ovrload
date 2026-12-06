@@ -361,7 +361,7 @@ class ExerciseProfileServiceTest extends TestCase
         ]);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A published preset already uses those Profile Details.');
+        $this->expectExceptionMessageIsOrContains('A published preset already uses those Profile Details.');
 
         $this->profiles->publishPreset($this->adminUser, $draft);
     }
@@ -729,7 +729,7 @@ class ExerciseProfileServiceTest extends TestCase
         $archived = ExerciseProfile::factory()->forUser($user)->archived()->create(['name' => 'Pump']);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('You already have a profile with that name.');
+        $this->expectExceptionMessageIsOrContains('You already have a profile with that name.');
 
         $this->profiles->restore($user, $archived);
     }
@@ -822,7 +822,7 @@ class ExerciseProfileServiceTest extends TestCase
         $profile = ExerciseProfile::factory()->forUser($user)->create(['name' => 'Other']);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('You already have a profile with that name.');
+        $this->expectExceptionMessageIsOrContains('You already have a profile with that name.');
 
         $this->profiles->updateCustom($user, $profile, SaveExerciseProfileData::from([
             'name' => 'Pump Day',
@@ -839,7 +839,7 @@ class ExerciseProfileServiceTest extends TestCase
         ExerciseProfile::factory()->forUser($user)->create(['name' => 'Pump Day']);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('You already have a profile with that name.');
+        $this->expectExceptionMessageIsOrContains('You already have a profile with that name.');
 
         $this->profiles->createCustom($user, SaveExerciseProfileData::from([
             'name' => 'PUMP DAY',
@@ -855,7 +855,7 @@ class ExerciseProfileServiceTest extends TestCase
         ExerciseProfile::factory()->forUser($user)->create(['name' => 'äther']);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('You already have a profile with that name.');
+        $this->expectExceptionMessageIsOrContains('You already have a profile with that name.');
 
         $this->profiles->createCustom($user, SaveExerciseProfileData::from([
             'name' => 'ÄTHER',

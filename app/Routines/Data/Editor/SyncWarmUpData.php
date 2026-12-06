@@ -45,7 +45,7 @@ class SyncWarmUpData extends Data
      */
     public function stepList(): array
     {
-        if ($this->steps === null) {
+        if (! $this->steps instanceof DataCollection) {
             return [];
         }
 

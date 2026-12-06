@@ -34,7 +34,7 @@ class WorkoutSnapshotServiceTest extends TestCase
         [$workout, $routine] = $this->playableHistoricalWorkout();
 
         $this->expectException(WorkoutServiceException::class);
-        $this->expectExceptionMessage(WorkoutService::DROPSET_REQUIRES_SEGMENTS_ERROR);
+        $this->expectExceptionMessageIsOrContains(WorkoutService::DROPSET_REQUIRES_SEGMENTS_ERROR);
 
         $this->logHistoricalSets($workout, $routine, [['weight_kg' => 20]]);
     }
@@ -45,7 +45,7 @@ class WorkoutSnapshotServiceTest extends TestCase
         [$workout, $routine] = $this->playableHistoricalWorkout(withPlannedDropset: true);
 
         $this->expectException(WorkoutServiceException::class);
-        $this->expectExceptionMessage(WorkoutService::PLANNED_DROPSET_REQUIRES_SEGMENTS_ERROR);
+        $this->expectExceptionMessageIsOrContains(WorkoutService::PLANNED_DROPSET_REQUIRES_SEGMENTS_ERROR);
 
         $this->logHistoricalSets($workout, $routine, [['weight_kg' => 20]]);
     }

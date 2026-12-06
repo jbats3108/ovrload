@@ -64,7 +64,7 @@ class WorkoutHistoryServiceTest extends TestCase
         $this->workouts->finishWorkout($workout);
 
         $this->expectException(WorkoutServiceException::class);
-        $this->expectExceptionMessage(WorkoutHistoryService::WARM_UP_SETS_READ_ONLY_ERROR);
+        $this->expectExceptionMessageIsOrContains(WorkoutHistoryService::WARM_UP_SETS_READ_ONLY_ERROR);
 
         $this->history->updateWorkingSets(
             $workout->fresh(),

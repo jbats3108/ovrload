@@ -67,7 +67,7 @@ final class WorkoutProgressionService
             foreach ($workoutBlock->blockExercises as $workoutExercise) {
                 $routineExercise = $this->matchRoutineExercise($routineBlock->blockExercises, $workoutExercise);
 
-                if ($routineExercise === null) {
+                if (! $routineExercise instanceof RoutineBlockExercise) {
                     continue;
                 }
 
@@ -261,7 +261,7 @@ final class WorkoutProgressionService
         foreach ($workout->bumpRecords->filter(fn (BumpRecord $record): bool => $record->isActive()) as $record) {
             $workoutExercise = $this->findWorkoutExerciseForRoutineExercise($workout, $record->routine_block_exercise_id);
 
-            if ($workoutExercise === null) {
+            if (! $workoutExercise instanceof WorkoutBlockExercise) {
                 continue;
             }
 

@@ -67,7 +67,7 @@ final readonly class RoutineBlockProfileGuard
         SyncRoutineBlockData $blockData,
         array $steps,
     ): void {
-        if ($sharedProfile === null) {
+        if (! $sharedProfile instanceof ExerciseProfile) {
             return;
         }
 
@@ -90,7 +90,7 @@ final readonly class RoutineBlockProfileGuard
         SyncBlockExerciseData $exerciseData,
         bool $isSuperset,
     ): void {
-        if ($exerciseProfile === null) {
+        if (! $exerciseProfile instanceof ExerciseProfile) {
             return;
         }
 

@@ -227,7 +227,7 @@ class RoutineEditorServiceTest extends TestCase
         $exerciseB = Exercise::factory()->create();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Dropsets are not supported on supersets.');
+        $this->expectExceptionMessageIsOrContains('Dropsets are not supported on supersets.');
 
         $this->service->sync($routine, SyncRoutineData::from([
             'name' => 'Bad Superset',
@@ -274,7 +274,7 @@ class RoutineEditorServiceTest extends TestCase
         $exerciseB = Exercise::factory()->create();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A non-superset must have exactly one exercise.');
+        $this->expectExceptionMessageIsOrContains('A non-superset must have exactly one exercise.');
 
         $this->service->sync($routine, SyncRoutineData::from([
             'name' => 'Bad Single',
@@ -308,7 +308,7 @@ class RoutineEditorServiceTest extends TestCase
         $exercise = Exercise::factory()->create();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A superset must have exactly two exercises.');
+        $this->expectExceptionMessageIsOrContains('A superset must have exactly two exercises.');
 
         $this->service->sync($routine, SyncRoutineData::from([
             'name' => 'Bad Superset Count',
@@ -337,7 +337,7 @@ class RoutineEditorServiceTest extends TestCase
         $exercise = Exercise::factory()->create();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A dropset requires at least two segments.');
+        $this->expectExceptionMessageIsOrContains('A dropset requires at least two segments.');
 
         $this->service->sync($routine, SyncRoutineData::from([
             'name' => 'Short Dropset',
@@ -367,7 +367,7 @@ class RoutineEditorServiceTest extends TestCase
         $exercise = Exercise::factory()->create();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Dropset set index 2 is outside working set count 2.');
+        $this->expectExceptionMessageIsOrContains('Dropset set index 2 is outside working set count 2.');
 
         $this->service->sync($routine, SyncRoutineData::from([
             'name' => 'Out Of Range',
@@ -398,7 +398,7 @@ class RoutineEditorServiceTest extends TestCase
         $exercise = Exercise::factory()->create();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Duplicate dropset entry for set index 0.');
+        $this->expectExceptionMessageIsOrContains('Duplicate dropset entry for set index 0.');
 
         $this->service->sync($routine, SyncRoutineData::from([
             'name' => 'Dup Dropset',
@@ -438,7 +438,7 @@ class RoutineEditorServiceTest extends TestCase
         $foreignExercise = Exercise::factory()->create(['user_id' => $other->id]);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("Exercise {$foreignExercise->id} is not available for this routine.");
+        $this->expectExceptionMessageIsOrContains("Exercise {$foreignExercise->id} is not available for this routine.");
 
         $this->service->sync($routine, SyncRoutineData::from([
             'name' => 'Foreign Exercise',
@@ -607,7 +607,7 @@ class RoutineEditorServiceTest extends TestCase
         $profile = ExerciseProfile::factory()->forUser($user)->create();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('The shared profile values no longer match this block.');
+        $this->expectExceptionMessageIsOrContains('The shared profile values no longer match this block.');
 
         $this->service->sync($routine, SyncRoutineData::from([
             'name' => 'Tampered shared profile values',
@@ -642,7 +642,7 @@ class RoutineEditorServiceTest extends TestCase
         $profile = ExerciseProfile::factory()->forUser($user)->create();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('The shared profile values no longer match this block.');
+        $this->expectExceptionMessageIsOrContains('The shared profile values no longer match this block.');
 
         $this->service->sync($routine, SyncRoutineData::from([
             'name' => 'Tampered warm-up mode',
@@ -677,7 +677,7 @@ class RoutineEditorServiceTest extends TestCase
         $profile = ExerciseProfile::factory()->forUser($user)->create();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('The exercise profile values no longer match this exercise.');
+        $this->expectExceptionMessageIsOrContains('The exercise profile values no longer match this exercise.');
 
         $this->service->sync($routine, SyncRoutineData::from([
             'name' => 'Tampered profile values',
@@ -857,7 +857,7 @@ class RoutineEditorServiceTest extends TestCase
         $exerciseB = Exercise::factory()->create();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Timed exercises are not supported on supersets.');
+        $this->expectExceptionMessageIsOrContains('Timed exercises are not supported on supersets.');
 
         $this->service->sync($routine, SyncRoutineData::from([
             'name' => 'Timed Superset',
@@ -893,7 +893,7 @@ class RoutineEditorServiceTest extends TestCase
         $exercise = Exercise::factory()->create();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Dropsets are not supported on timed exercises.');
+        $this->expectExceptionMessageIsOrContains('Dropsets are not supported on timed exercises.');
 
         $this->service->sync($routine, SyncRoutineData::from([
             'name' => 'Timed With Dropset',
@@ -927,7 +927,7 @@ class RoutineEditorServiceTest extends TestCase
         $exercise = Exercise::factory()->create();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Automatic progression targets are not supported on timed exercises.');
+        $this->expectExceptionMessageIsOrContains('Automatic progression targets are not supported on timed exercises.');
 
         $this->service->sync($routine, SyncRoutineData::from([
             'name' => 'Timed Progression',
@@ -949,7 +949,7 @@ class RoutineEditorServiceTest extends TestCase
         $exercise = Exercise::factory()->create();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Achievement floor overrides are not supported on timed exercises.');
+        $this->expectExceptionMessageIsOrContains('Achievement floor overrides are not supported on timed exercises.');
 
         $this->service->sync($routine, SyncRoutineData::from([
             'name' => 'Timed Floor',
@@ -973,7 +973,7 @@ class RoutineEditorServiceTest extends TestCase
         $exerciseC = Exercise::factory()->create();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Dropsets are not supported on circuits.');
+        $this->expectExceptionMessageIsOrContains('Dropsets are not supported on circuits.');
 
         $this->service->sync($routine, SyncRoutineData::from([
             'name' => 'Circuit With Dropset',
@@ -1006,7 +1006,7 @@ class RoutineEditorServiceTest extends TestCase
         $exerciseC = Exercise::factory()->create();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Warm-up steps are not supported on circuits.');
+        $this->expectExceptionMessageIsOrContains('Warm-up steps are not supported on circuits.');
 
         $this->service->sync($routine, SyncRoutineData::from([
             'name' => 'Circuit With Warmup',
@@ -1033,7 +1033,7 @@ class RoutineEditorServiceTest extends TestCase
         $exerciseC = Exercise::factory()->create();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Shared exercise profiles are not supported on circuits.');
+        $this->expectExceptionMessageIsOrContains('Shared exercise profiles are not supported on circuits.');
 
         $this->service->sync($routine, SyncRoutineData::from([
             'name' => 'Circuit With Shared Profile',
@@ -1056,7 +1056,7 @@ class RoutineEditorServiceTest extends TestCase
         $exerciseC = Exercise::factory()->create();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Exercise profiles are not supported on circuits.');
+        $this->expectExceptionMessageIsOrContains('Exercise profiles are not supported on circuits.');
 
         $this->service->sync($routine, SyncRoutineData::from([
             'name' => 'Circuit Exercise Profile',
@@ -1080,7 +1080,7 @@ class RoutineEditorServiceTest extends TestCase
         $alternate = Exercise::factory()->create();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Deload alternate exercises are not supported on circuits.');
+        $this->expectExceptionMessageIsOrContains('Deload alternate exercises are not supported on circuits.');
 
         $this->service->sync($routine, SyncRoutineData::from([
             'name' => 'Circuit Deload Alternate',
@@ -1107,7 +1107,7 @@ class RoutineEditorServiceTest extends TestCase
         $exerciseC = Exercise::factory()->create();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Automatic progression targets are not supported on circuits.');
+        $this->expectExceptionMessageIsOrContains('Automatic progression targets are not supported on circuits.');
 
         $this->service->sync($routine, SyncRoutineData::from([
             'name' => 'Circuit Progression Target',
@@ -1130,7 +1130,7 @@ class RoutineEditorServiceTest extends TestCase
         $exerciseC = Exercise::factory()->create();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Achievement floor overrides are not supported on circuits.');
+        $this->expectExceptionMessageIsOrContains('Achievement floor overrides are not supported on circuits.');
 
         $this->service->sync($routine, SyncRoutineData::from([
             'name' => 'Circuit Achievement Floor',
@@ -1153,7 +1153,7 @@ class RoutineEditorServiceTest extends TestCase
         $exerciseC = Exercise::factory()->create();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Timed exercises require a duration of at least 1 second.');
+        $this->expectExceptionMessageIsOrContains('Timed exercises require a duration of at least 1 second.');
 
         $this->service->sync($routine, SyncRoutineData::from([
             'name' => 'Circuit No Duration',
@@ -1176,7 +1176,7 @@ class RoutineEditorServiceTest extends TestCase
         $exerciseC = Exercise::factory()->create();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Rep-based exercises require prescribed reps of at least 1.');
+        $this->expectExceptionMessageIsOrContains('Rep-based exercises require prescribed reps of at least 1.');
 
         $this->service->sync($routine, SyncRoutineData::from([
             'name' => 'Circuit No Reps',
@@ -1315,7 +1315,7 @@ class RoutineEditorServiceTest extends TestCase
         $this->assertSame(1, $ok->blocks->firstOrFail()->blockExercises->firstOrFail()->prescribed_duration_seconds);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Timed exercises require a duration of at least 1 second.');
+        $this->expectExceptionMessageIsOrContains('Timed exercises require a duration of at least 1 second.');
 
         $this->service->sync($routine->fresh(), SyncRoutineData::from([
             'name' => 'Zero Seconds',
@@ -1350,7 +1350,7 @@ class RoutineEditorServiceTest extends TestCase
         $this->assertSame(1, $ok->blocks->firstOrFail()->blockExercises->firstOrFail()->prescribed_reps);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Rep-based exercises require prescribed reps of at least 1.');
+        $this->expectExceptionMessageIsOrContains('Rep-based exercises require prescribed reps of at least 1.');
 
         $this->service->sync($routine->fresh(), SyncRoutineData::from([
             'name' => 'Zero Reps',
@@ -1374,7 +1374,7 @@ class RoutineEditorServiceTest extends TestCase
         $foreignDeload = Exercise::factory()->custom($other)->create();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("Exercise {$foreignDeload->id} is not available for this routine.");
+        $this->expectExceptionMessageIsOrContains("Exercise {$foreignDeload->id} is not available for this routine.");
 
         $this->service->sync($routine, SyncRoutineData::from([
             'name' => 'Bad Deload',
@@ -1415,7 +1415,7 @@ class RoutineEditorServiceTest extends TestCase
         $exercise = Exercise::factory()->create();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Duplicate dropset entry for set index 0.');
+        $this->expectExceptionMessageIsOrContains('Duplicate dropset entry for set index 0.');
 
         $this->service->sync($routine, SyncRoutineData::from([
             'name' => 'Duplicate Dropsets',

@@ -11,6 +11,7 @@ use App\Workouts\Exceptions\WorkoutServiceException;
 use App\Workouts\Models\Workout;
 use App\Workouts\Models\WorkoutSet;
 use Illuminate\Support\Facades\DB;
+use Spatie\LaravelData\DataCollection;
 
 final readonly class WorkoutHistoryService
 {
@@ -96,7 +97,7 @@ final readonly class WorkoutHistoryService
                 isSkipped: true,
                 note: null,
             );
-        } elseif ($data->segments !== null) {
+        } elseif ($data->segments instanceof DataCollection) {
             $this->setLogger->applyLoggedValues(
                 $set,
                 reps: $data->reps,
@@ -122,9 +123,7 @@ final readonly class WorkoutHistoryService
             );
         }
 
-        if ($set->completed_at === null) {
-            $set->completed_at = now();
-        }
+        $set->completed_at ??= now();
 
         $set->save();
     }

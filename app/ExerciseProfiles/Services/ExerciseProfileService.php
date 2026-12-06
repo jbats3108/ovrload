@@ -370,7 +370,7 @@ class ExerciseProfileService
 
         $query = $user->exerciseProfiles()
             ->whereRaw('LOWER(name) = ?', [$normalized]);
-        if ($except !== null) {
+        if ($except instanceof ExerciseProfile) {
             $query->whereKeyNot($except->id);
         }
 
