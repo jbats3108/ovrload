@@ -21,9 +21,12 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      # Fails a PR that introduces a high-severity vulnerable dependency.
-      # The dependency graph is free on public repositories.
+      # Advisory until the dependency graph is switched on for the repo:
+      # https://github.com/jbats3108/ovrload/settings/security_analysis
+      # (Dependency review errors out with "not supported on this repository"
+      # while the graph is disabled.) Once enabled, drop continue-on-error.
       - name: Dependency review
         uses: actions/dependency-review-action@v4
         with:
           fail-on-severity: high
+        continue-on-error: true
