@@ -3,6 +3,7 @@
 namespace App\Workouts\Data\History;
 
 use App\Routines\Models\RoutineBlockExercise;
+use App\Shared\Enums\PrescriptionMode;
 use App\Shared\Support\Weight;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
@@ -45,7 +46,9 @@ class HistoricalCreateExerciseData extends Data
                 ? Weight::gramsToKg((int) $exercise->deload_working_weight_g)
                 : null,
             deloadNote: $hasAlternate ? $exercise->deload_note : null,
-            prescriptionMode: $exercise->prescription_mode?->value ?? (string) ($exercise->prescription_mode ?? 'reps'),
+            prescriptionMode: $exercise->prescription_mode instanceof PrescriptionMode
+                ? $exercise->prescription_mode->value
+                : $exercise->prescription_mode,
             prescribedDurationSeconds: $exercise->prescribed_duration_seconds,
             deloadWeightFactor: (float) $exercise->deload_weight_factor,
             deloadRepsFactor: (float) $exercise->deload_reps_factor,

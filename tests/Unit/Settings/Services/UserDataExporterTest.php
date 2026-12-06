@@ -121,10 +121,12 @@ class UserDataExporterTest extends TestCase
     public function export_nulls_unset_profile_enums_and_timestamps(): void
     {
         $user = User::factory()->create();
-        $user->weight_unit = null;
-        $user->progression_style_default = null;
-        $user->progressive_mid_block_default = null;
-        $user->warm_up_defaults_scope = null;
+        $user->forceFill([
+            'weight_unit' => null,
+            'progression_style_default' => null,
+            'progressive_mid_block_default' => null,
+            'warm_up_defaults_scope' => null,
+        ]);
         $user->created_at = null;
         $user->updated_at = null;
 

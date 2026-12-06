@@ -84,7 +84,7 @@ class HistoricalCreateBlockData extends Data
             workingSetCount: $setCount,
             workingSets: HistoricalCreateSetPrefillData::collect($workingSets, DataCollection::class),
             warmUps: HistoricalCreateWarmUpPrefillData::collect($warmUps, DataCollection::class),
-            type: $block->type?->value ?? ($structure->isSuperset ? 'superset' : 'single'),
+            type: $block->type->value,
         );
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Workouts\Data\History;
 
 use App\Routines\Models\RoutineBlockExercise;
+use App\Shared\Enums\PrescriptionMode;
 use App\Shared\Support\Weight;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -56,7 +57,9 @@ class HistoricalCreateSetPrefillData extends Data
             reps: $exercise->prescribed_reps,
             note: $exercise->note,
             segments: HistoricalCreateSegmentPrefillData::collect($segments, DataCollection::class),
-            prescriptionMode: $exercise->prescription_mode?->value ?? (string) ($exercise->prescription_mode ?? 'reps'),
+            prescriptionMode: $exercise->prescription_mode instanceof PrescriptionMode
+                ? $exercise->prescription_mode->value
+                : $exercise->prescription_mode,
             durationSeconds: $exercise->prescribed_duration_seconds,
         );
     }

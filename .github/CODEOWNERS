@@ -1,0 +1,21 @@
+# Review ownership. Used with "Require review from Code Owners" in branch protection.
+# With a single maintainer this mostly documents why the plumbing must be reviewed.
+
+# Everything falls back to the maintainer.
+*                       @jbats3108
+
+# CI, dependency and release plumbing: never merge without a deliberate look.
+/.github/               @jbats3108
+/.githooks/             @jbats3108
+/composer.json          @jbats3108
+/composer.lock          @jbats3108
+/package.json           @jbats3108
+/package-lock.json      @jbats3108
+/phpstan.neon           @jbats3108
+/rector.php             @jbats3108
+/infection.json5        @jbats3108
+
+# Domain contracts: keep an eye on schema and shared language.
+/CONTEXT.md             @jbats3108
+/docs/adr/              @jbats3108
+/database/migrations/   @jbats3108

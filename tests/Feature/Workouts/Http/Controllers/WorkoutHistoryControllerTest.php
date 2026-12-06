@@ -172,6 +172,7 @@ class WorkoutHistoryControllerTest extends TestCase
             ->assertRedirect(route('workouts.progression', $workout))
             ->assertSessionHas('success', 'Workout saved.');
 
+        /** @var array<int, array<string, mixed>>|null $stored */
         $stored = session("workout_progression.{$workout->id}");
         $this->assertIsArray($stored);
         $this->assertCount(1, $stored);

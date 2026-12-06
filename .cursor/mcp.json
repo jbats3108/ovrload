@@ -7,6 +7,10 @@
                 "boost:mcp"
             ]
         },
+        "laravel-cloud": {
+            "type": "http",
+            "url": "https://cloud.laravel.com/mcp"
+        },
         "notion": {
             "type": "http",
             "url": "https://mcp.notion.com/mcp"

@@ -1,0 +1,47 @@
+name: codeql
+
+on:
+  push:
+    branches:
+      - develop
+      - main
+      - v2
+  pull_request:
+    branches:
+      - develop
+      - main
+      - v2
+  schedule:
+    # Weekly, so CodeQL query-pack updates surface without waiting for a push.
+    - cron: '0 3 * * 1'
+
+concurrency:
+  group: codeql-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: analyze
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      # Required to upload the SARIF results to code scanning.
+      security-events: write
+      # Required for the action to read the workflow run metadata.
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+
+      # PHP is not a CodeQL language — PHP SAST is covered by PHPStan in ci.yml.
+      # The JavaScript/TypeScript extractor also picks up the .vue pages.
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: javascript-typescript
+
+      - name: Perform CodeQL analysis
+        uses: github/codeql-action/analyze@v4

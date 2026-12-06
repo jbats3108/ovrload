@@ -8,7 +8,6 @@ use App\Shared\Enums\WarmUpWeightMode;
 final class WarmUpStepSupport
 {
     /**
-     * @param  array<string, mixed>  $step
      * @return array{mode: WarmUpWeightMode, percent: ?int, weight_g: ?int, reps: int}|null
      */
     public static function normalize(mixed $step): ?array

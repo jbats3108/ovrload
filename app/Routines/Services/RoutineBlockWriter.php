@@ -72,6 +72,7 @@ final readonly class RoutineBlockWriter
         $blockType = $blockData->blockType();
         $isSuperset = $blockType === BlockType::Superset;
         $isCircuit = $blockType === BlockType::Circuit;
+        /** @var list<SyncBlockExerciseData> $exercises */
         $exercises = $blockData->exercises->all();
         $warmUp = $blockData->warmUp ?? new SyncWarmUpData;
         $steps = $warmUp->stepList();

@@ -16,6 +16,14 @@ export default defineConfig({
         coverage: {
             provider: 'v8',
             reporter: ['text', 'lcov'],
+            // Regression floor, set just under the 2026-12 baseline
+            // (statements 80.58 / branches 73.67 / functions 84.62 / lines 80.06).
+            thresholds: {
+                lines: 80,
+                functions: 84,
+                branches: 73,
+                statements: 80,
+            },
             include: ['resources/js/**/*.ts', 'vite/**/*.ts'],
             exclude: [
                 'resources/js/**/*.test.ts',
