@@ -195,7 +195,7 @@ class ExerciseProfileAssignmentServiceTest extends TestCase
 
         $counts = $this->assignments->staleAssignmentCountsForUser(
             $user,
-            new Collection([$first->fresh(), $second->fresh()]),
+            new Collection([$first->refresh(), $second->refresh()]),
         );
 
         $this->assertSame([$first->id => 1, $second->id => 1], $counts);

@@ -114,8 +114,10 @@ class ExerciseSeeder extends Seeder
             'user_id' => null,
         ]);
         $exercise->name = $name;
-        $exercise->primary_muscle_group_id = $primaryId;
-        $exercise->secondary_muscle_group_id = $secondaryId;
+        $exercise->forceFill([
+            'primary_muscle_group_id' => $primaryId,
+            'secondary_muscle_group_id' => $secondaryId,
+        ]);
         $exercise->equipment = $equipment;
         if ($exercise->trashed()) {
             $exercise->restore();

@@ -342,7 +342,7 @@ final class RoutineSeeder extends Seeder
                 'shared_profile_fingerprint' => $sharedProfile?->recipe()->sharedFingerprint(),
             ]);
 
-            foreach (array_values($stations) as $index => $station) {
+            foreach ($stations as $index => $station) {
                 $isTimed = $station['mode'] === PrescriptionMode::Duration;
                 $profile = $this->profile($station['profile'] ?? $sharedProfileSlug);
                 RoutineBlockExercise::create([
