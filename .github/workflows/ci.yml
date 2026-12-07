@@ -190,9 +190,9 @@ jobs:
       - name: PHPUnit
         run: ./vendor/bin/phpunit --coverage-text --coverage-clover=coverage/clover.xml --coverage-html=coverage --coverage-xml=coverage/phpunit-xml --colors=always
 
-      - name: PHP coverage threshold (advisory)
+      # Blocking: the suite sits above the 90% floor, so a below-floor regression fails the job.
+      - name: PHP coverage threshold
         run: composer test:coverage:threshold
-        continue-on-error: true
 
       # Diff-only, no MSI minimum. Escapes stay in the log; continue-on-error keeps them from blocking merge.
       - name: Infection on pull request diff (advisory)

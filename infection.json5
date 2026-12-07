@@ -21,7 +21,9 @@
             "app/Settings/Services"
         ]
     },
-    "timeout": 30,
+    // Generous per-process timeout: a mutant that hangs (e.g. a removed loop guard) is reported as
+    // timed-out instead of erroring out, and timed-out mutants are what later break the HTML render.
+    "timeout": 120,
     "threads": "max",
     "logs": {
         "html": "coverage/infection.html",
