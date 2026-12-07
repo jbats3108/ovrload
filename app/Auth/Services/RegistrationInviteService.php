@@ -41,8 +41,11 @@ class RegistrationInviteService
     /**
      * @return array{role: string, invite: ?RegistrationInvite}
      */
-    public function resolve(string $token, bool $forUpdate = false): array
-    {
+    public function resolve(
+        string $token,
+        // @infection-ignore-all — lockForUpdate() compiles to no SQL on the SQLite test DB, so this default is unobservable in tests; kept for MySQL row-locking in production.
+        bool $forUpdate = false,
+    ): array {
         if ($this->isMasterInvite($token)) {
             $role = config('registration.invite_role', 'admin');
             $role = is_string($role) && $role !== '' ? $role : 'admin';
@@ -57,6 +60,7 @@ class RegistrationInviteService
             ->usable()
             ->where('token', $token);
 
+        // @infection-ignore-all — lockForUpdate() compiles to no SQL on the SQLite test DB, so this branch is unobservable in tests; kept for MySQL row-locking in production.
         if ($forUpdate) {
             $query->lockForUpdate();
         }

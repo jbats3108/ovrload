@@ -8,6 +8,7 @@ use App\Auth\Services\RegistrationInviteService;
 use App\Users\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Mail\PendingMail;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Mockery;
 use PHPUnit\Framework\Attributes\Test;
@@ -58,6 +59,16 @@ class RegistrationInviteServiceTest extends TestCase
 
         $this->assertSame('admin', $resolved['role']);
         $this->assertNull($resolved['invite']);
+    }
+
+    #[Test]
+    public function resolve_falls_back_to_admin_when_master_role_is_blank(): void
+    {
+        config(['registration.invite' => 'master-secret', 'registration.invite_role' => '']);
+
+        $resolved = $this->service->resolve('master-secret');
+
+        $this->assertSame('admin', $resolved['role']);
     }
 
     #[Test]
@@ -174,6 +185,36 @@ class RegistrationInviteServiceTest extends TestCase
     }
 
     #[Test]
+    public function create_generates_48_character_token(): void
+    {
+        $invite = $this->service->create(User::factory()->create());
+
+        $this->assertSame(48, strlen($invite->token));
+    }
+
+    #[Test]
+    public function create_defaults_expiry_to_seven_days(): void
+    {
+        $invite = $this->service->create(User::factory()->create());
+
+        $this->assertNotNull($invite->expires_at);
+        $this->assertTrue($invite->expires_at->isAfter(now()->addDays(7)->subHour()));
+        $this->assertTrue($invite->expires_at->isBefore(now()->addDays(7)->addHour()));
+    }
+
+    #[Test]
+    public function create_and_send_defaults_expiry_to_seven_days(): void
+    {
+        Mail::fake();
+
+        $invite = $this->service->createAndSend(User::factory()->create(), 'buddy@example.com');
+
+        $this->assertNotNull($invite->expires_at);
+        $this->assertTrue($invite->expires_at->isAfter(now()->addDays(7)->subHour()));
+        $this->assertTrue($invite->expires_at->isBefore(now()->addDays(7)->addHour()));
+    }
+
+    #[Test]
     public function create_and_send_persists_and_mails(): void
     {
         Mail::fake();
@@ -240,10 +281,23 @@ class RegistrationInviteServiceTest extends TestCase
 
         $this->service->revoke($invite);
         $firstRevokedAt = $invite->fresh()->revoked_at;
+
+        Carbon::setTestNow(now()->addMinute());
         $this->service->revoke($invite->fresh());
 
         $this->assertNotNull($firstRevokedAt);
         $this->assertTrue($firstRevokedAt->equalTo($invite->fresh()->revoked_at));
+    }
+
+    #[Test]
+    public function revoke_is_noop_for_consumed_invite(): void
+    {
+        $invite = $this->service->create(User::factory()->create());
+        $this->service->consume($invite, User::factory()->create());
+
+        $this->service->revoke($invite->fresh());
+
+        $this->assertNull($invite->fresh()->revoked_at);
     }
 
     #[Test]
