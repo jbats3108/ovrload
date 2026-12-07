@@ -100,7 +100,7 @@
             "npm run sail:coverage -- --check"
         ],
         "test:coverage:threshold": [
-            "@php scripts/check-php-coverage.php coverage/clover.xml 90"
+            "@php scripts/check-php-coverage.php coverage/clover.xml 91"
         ],
         "test:infection": [
             "Composer\\Config::disableProcessTimeout",
@@ -158,8 +158,8 @@
         "quality-fix": "Apply Rector→Pint twice so import reordering cannot leave a one-pass Rector leftover.",
         "quality": "Apply Rector + Pint, then run PHPStan.",
         "test:coverage": "Sail PHPUnit coverage → coverage/ (HTML/Clover/Crap4j); requires npm run sail:up.",
-        "test:coverage:check": "Sail suite with advisory 90% floor (npm run sail:coverage -- --check).",
-        "test:coverage:threshold": "Compare coverage/clover.xml to the 90% floor (blocking in CI).",
+        "test:coverage:check": "Sail suite with advisory 91% floor (npm run sail:coverage -- --check).",
+        "test:coverage:threshold": "Compare coverage/clover.xml to the 91% floor (blocking in CI).",
         "test:infection": "Sail Infection (Support/Policies/Services → coverage/infection.html); requires npm run sail:up.",
         "test:infection:diff": "Sail Infection on lines changed vs origin/main. CI runs the same diff filter against the PR base SHA (advisory, no MSI gate)."
     },
