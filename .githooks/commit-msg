@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+
+MSG_FILE="${1:-}"
+
+# Merge commits are not hand-authored and are not Conventional Commits, so skip
+# them (GitHub's merges and a local `git merge` both land here).
+if [[ -f "$ROOT/.git/MERGE_HEAD" ]] || { [[ -n "$MSG_FILE" ]] && head -1 "$MSG_FILE" | grep -qE '^Merge '; }; then
+    exit 0
+fi
+
+if [[ ! -x node_modules/.bin/commitlint ]]; then
+    echo "commit-msg: commitlint not installed — run npm install (skipping)" >&2
+    exit 0
+fi
+
+node_modules/.bin/commitlint --edit "$MSG_FILE"

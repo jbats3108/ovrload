@@ -1,0 +1,46 @@
+name: commitlint
+
+# Enforces Conventional Commits on pull request titles. Squash-merges use the
+# pull request title as the commit that lands on main, and release-please reads
+# those messages to pick the version bump and changelog — so a non-conventional
+# title silently produces an empty release. Titles are linted with the same
+# commitlint.config.mjs that gates local commits, so there is one source of truth.
+on:
+  pull_request:
+    branches:
+      - develop
+      - main
+      - v2
+    types:
+      - opened
+      - edited
+      - synchronize
+      - reopened
+
+concurrency:
+  group: commitlint-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  title:
+    name: title
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint the pull request title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s' "$PR_TITLE" | npx --no-install commitlint
