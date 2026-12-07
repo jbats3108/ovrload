@@ -10,6 +10,11 @@ name: release-please
 # Requires the repository setting Settings → Actions → General → Workflow
 # permissions: "Read and write" with "Allow GitHub Actions to create and approve
 # pull requests" enabled, or the action cannot open the pull request.
+#
+# Because the repo restricts actions to "Allow select actions", Settings →
+# Actions → General must also allowlist `googleapis/release-please-action@*`,
+# or this workflow fails with startup_failure and zero jobs. `issues: write` is
+# required because release-please labels the release pull request.
 on:
   push:
     branches:
@@ -17,6 +22,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
   pull-requests: write
 
 jobs:
