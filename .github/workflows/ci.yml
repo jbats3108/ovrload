@@ -190,7 +190,7 @@ jobs:
       - name: PHPUnit
         run: ./vendor/bin/phpunit --coverage-text --coverage-clover=coverage/clover.xml --coverage-html=coverage --coverage-xml=coverage/phpunit-xml --colors=always
 
-      # Blocking: the suite sits above the 90% floor, so a below-floor regression fails the job.
+      # Blocking: the suite sits above the 91% floor, so a below-floor regression fails the job.
       - name: PHP coverage threshold
         run: composer test:coverage:threshold
 
