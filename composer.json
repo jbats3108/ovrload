@@ -49,7 +49,7 @@
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi",
-            "@php -r \"if (is_dir('.git') && is_dir('.githooks')) { @mkdir('.git/hooks', 0755, true); foreach (glob('.githooks/*') ?: [] as \\$hook) { if (!is_file(\\$hook)) continue; \\$name = basename(\\$hook); copy(\\$hook, '.git/hooks/' . \\$name); chmod('.git/hooks/' . \\$name, 0755); } }\""
+            "test -d .git && git config core.hooksPath .githooks || true"
         ],
         "post-update-cmd": [
             "@php artisan vendor:publish --tag=laravel-assets --ansi --force",
