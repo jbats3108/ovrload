@@ -290,6 +290,55 @@ class AdminPanelTest extends TestCase
     }
 
     #[Test]
+    public function admins_can_delete_a_preset_draft(): void
+    {
+        $draft = ExerciseProfile::factory()->preset()->draft()->create(['name' => 'Deletable Draft']);
+
+        $this->actingAs($this->adminUser)
+            ->delete(route('admin.exercise-profiles.delete', $draft))
+            ->assertRedirect(route('admin.exercise-profiles'))
+            ->assertSessionHas('success');
+
+        $this->assertNull(ExerciseProfile::query()->find($draft->id));
+    }
+
+    #[Test]
+    public function non_admins_cannot_delete_a_preset_draft(): void
+    {
+        $draft = ExerciseProfile::factory()->preset()->draft()->create(['name' => 'Guarded Draft']);
+
+        $this->actingAs($this->user)
+            ->delete(route('admin.exercise-profiles.delete', $draft))
+            ->assertForbidden();
+
+        $this->assertNotNull(ExerciseProfile::query()->find($draft->id));
+    }
+
+    #[Test]
+    public function admins_cannot_delete_a_published_preset(): void
+    {
+        $published = ExerciseProfile::query()->where('slug', 'preset-strength')->firstOrFail();
+
+        $this->actingAs($this->adminUser)
+            ->delete(route('admin.exercise-profiles.delete', $published))
+            ->assertForbidden();
+
+        $this->assertNotNull($published->fresh());
+    }
+
+    #[Test]
+    public function deleting_a_non_preset_profile_through_admin_reports_a_validation_error(): void
+    {
+        $custom = ExerciseProfile::factory()->forUser($this->adminUser)->create(['name' => 'Admin Custom']);
+
+        $this->actingAs($this->adminUser)
+            ->delete(route('admin.exercise-profiles.delete', $custom))
+            ->assertSessionHasErrors('profile');
+
+        $this->assertNotNull($custom->fresh());
+    }
+
+    #[Test]
     public function non_admins_cannot_create_or_revoke_invites(): void
     {
         Mail::fake();
