@@ -9,6 +9,10 @@ updates:
     schedule:
       interval: daily
     open-pull-requests-limit: 10
+    commit-message:
+      # The prefix becomes both the commit and the pull request title, so
+      # Dependabot pull requests satisfy the commitlint title check.
+      prefix: "chore(deps)"
     groups:
       # These three move in lockstep (see the 2026-12-05 sweep in docs/plan.md), so keep them in one PR.
       php-static-analysis:
@@ -31,6 +35,8 @@ updates:
     schedule:
       interval: daily
     open-pull-requests-limit: 10
+    commit-message:
+      prefix: "chore(deps)"
     groups:
       npm-minor-patch:
         applies-to: version-updates
@@ -52,3 +58,5 @@ updates:
     directory: "/"
     schedule:
       interval: daily
+    commit-message:
+      prefix: "ci"

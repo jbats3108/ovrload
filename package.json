@@ -24,6 +24,8 @@
         "test:e2e:ui": "playwright test --ui"
     },
     "devDependencies": {
+        "@commitlint/cli": "^21.3.0",
+        "@commitlint/config-conventional": "^21.3.0",
         "@eslint/js": "^10.0.1",
         "@laravel/vite-plugin-wayfinder": "^0.1.11",
         "@playwright/test": "^1.62.0",
