@@ -232,6 +232,37 @@ class ExerciseProfileControllerTest extends TestCase
     }
 
     #[Test]
+    public function a_user_can_update_their_own_profile(): void
+    {
+        $user = User::factory()->create();
+        $profile = ExerciseProfile::factory()->forUser($user)->create(['name' => 'Owner Push']);
+
+        $this->actingAs($user)
+            ->put(route('exercise-profiles.update', $profile), $this->profilePayload('Renamed Push'))
+            ->assertRedirect(route('training.edit'))
+            ->assertSessionHas('success')
+            ->assertSessionHas('profile_sync_id', $profile->id);
+
+        $fresh = $profile->fresh();
+        $this->assertSame('Renamed Push', $fresh->name);
+        $this->assertSame(120, $fresh->working_rest_seconds);
+    }
+
+    #[Test]
+    public function updating_a_profile_to_an_existing_name_reports_a_validation_error(): void
+    {
+        $user = User::factory()->create();
+        ExerciseProfile::factory()->forUser($user)->create(['name' => 'Taken']);
+        $profile = ExerciseProfile::factory()->forUser($user)->create(['name' => 'Owner Push']);
+
+        $this->actingAs($user)
+            ->put(route('exercise-profiles.update', $profile), $this->profilePayload('Taken'))
+            ->assertSessionHasErrors('name');
+
+        $this->assertSame('Owner Push', $profile->fresh()->name);
+    }
+
+    #[Test]
     public function a_user_cannot_archive_their_current_default_profile(): void
     {
         $user = User::factory()->create();
