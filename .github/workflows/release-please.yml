@@ -1,0 +1,30 @@
+name: release-please
+
+# Opens and refreshes a release pull request from Conventional Commits. Merging
+# that pull request bumps the version, writes CHANGELOG.md, tags the release and
+# publishes it on GitHub — so releases are a review-and-merge, not a manual tag.
+#
+# Dependabot only opens dependency pull requests; it cannot do this. See
+# docs/adr or the plan for the release flow.
+#
+# Requires the repository setting Settings → Actions → General → Workflow
+# permissions: "Read and write" with "Allow GitHub Actions to create and approve
+# pull requests" enabled, or the action cannot open the pull request.
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    name: release-please
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@v5
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
