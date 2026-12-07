@@ -72,10 +72,10 @@ jobs:
           commit_message: Apply CI quality fixes
           commit_user_name: github-actions[bot]
           commit_user_email: 41898282+github-actions[bot]@users.noreply.github.com
-          # PAT so the quality push re-triggers CI without "Approve workflows".
-          # GITHUB_TOKEN pushes leave pull_request runs in an approval-required state.
-          # Falls back for fork PRs (secrets unavailable) — continue-on-error below.
-          token: ${{ secrets.CI_PUSH_TOKEN || github.token }}
+        # Pushes with the checkout token (GITHUB_TOKEN). git-auto-commit-action
+        # declares no `token:` input, and a PAT on actions/checkout would make a
+        # stale CI_PUSH_TOKEN fail every run. The test/security jobs in this same
+        # run check out the branch tip, so a re-trigger is not needed here.
         # Fork PRs cannot push unless "Allow edits by maintainers" is enabled.
         continue-on-error: true
 
