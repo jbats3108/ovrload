@@ -10,7 +10,9 @@ test.describe('dashboard', () => {
     });
 
     test('shows seeded routines', async ({ page }) => {
-        await expect(page.getByText('Barbell Strength')).toBeVisible();
+        // The demo seeder also creates finished workouts, so "Barbell Strength" shows
+        // up twice: once as the routine and once in the Recent list. Match the routine.
+        await expect(page.getByRole('link', { name: 'Barbell Strength', exact: true })).toBeVisible();
     });
 
     test('opens routine editor', async ({ page }) => {

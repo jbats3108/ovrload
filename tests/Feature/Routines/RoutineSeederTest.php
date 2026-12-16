@@ -14,10 +14,15 @@ use App\Users\Enums\ProgressionStyle;
 use App\Users\Enums\ProgressiveMidBlock;
 use App\Users\Enums\WarmUpDefaultsScope;
 use App\Users\Models\User;
+use App\Workouts\Enums\WorkoutStatus;
+use App\Workouts\Models\BumpRecord;
+use App\Workouts\Models\Workout;
+use App\Workouts\Models\WorkoutSet;
 use Database\Seeders\ExerciseProfileSeeder;
 use Database\Seeders\RoleSeeder;
 use Database\Seeders\RoutineSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -29,13 +34,7 @@ class RoutineSeederTest extends TestCase
     #[Test]
     public function it_seeds_demo_routines_with_mixed_permutations_for_user1(): void
     {
-        $this->seed(RoleSeeder::class);
-        $this->seed(ExerciseProfileSeeder::class);
-        $this->seedCatalogExercises();
-
-        $user = User::factory()->withRole('user')->create([
-            'email' => 'user1@test.com',
-        ]);
+        $user = $this->seedUserWithCatalog();
 
         $this->seed(RoutineSeeder::class);
 
@@ -107,6 +106,87 @@ class RoutineSeederTest extends TestCase
         $this->assertSame(3, $workingCircuit->set_count);
         $this->assertSame(60, $workingCircuit->rest_seconds);
         $this->assertCount(0, $circuitBlock->setGroups->firstWhere('type', SetGroupType::WarmUp)->warmUpSteps);
+    }
+
+    /**
+     * Seeded history backs History (and the `.fit` export) without playing a session:
+     * one real-window workout per routine, one historical (single-instant) workout,
+     * and no progression drift on the demo routine weights.
+     */
+    #[Test]
+    public function it_seeds_finished_demo_workouts_for_history_and_export(): void
+    {
+        $user = $this->seedUserWithCatalog();
+
+        $this->seed(RoutineSeeder::class);
+
+        $workouts = Workout::query()->where('user_id', $user->id)->get();
+        $this->assertCount(3, $workouts);
+        $this->assertTrue($workouts->every(
+            static fn (Workout $workout): bool => $workout->status === WorkoutStatus::Finished,
+        ));
+        $this->assertTrue($workouts->every(
+            static fn (Workout $workout): bool => $workout->started_at !== null && $workout->finished_at !== null,
+        ));
+
+        // Real window: sets land inside it, in non-decreasing order.
+        $barbellWorkout = $this->seededWorkout($user, 'Barbell Strength');
+        $this->assertTrue($barbellWorkout->finished_at->greaterThan($barbellWorkout->started_at));
+
+        $sets = $this->seededSets($barbellWorkout);
+        $this->assertGreaterThan(1, $sets->count());
+        $this->assertTrue($sets->every(fn (WorkoutSet $set): bool => $set->completed_at !== null
+            && $set->completed_at->greaterThanOrEqualTo($barbellWorkout->started_at)
+            && $set->completed_at->lessThanOrEqualTo($barbellWorkout->finished_at)));
+
+        $timestamps = $sets->sortBy('completed_at')->map(fn (WorkoutSet $set): int => (int) $set->completed_at?->getTimestamp())->values()->all();
+        $expectedOrder = $timestamps;
+        sort($expectedOrder);
+        $this->assertSame($expectedOrder, $timestamps);
+
+        // Historical shape: started == finished and every set shares that instant.
+        $historical = $this->seededWorkout($user, 'Superset Pump');
+        $this->assertTrue($historical->started_at?->equalTo($historical->finished_at) ?? false);
+
+        $historicalSets = $this->seededSets($historical);
+        $this->assertGreaterThan(1, $historicalSets->count());
+        $this->assertTrue($historicalSets->every(
+            fn (WorkoutSet $set): bool => $set->completed_at?->equalTo($historical->started_at) ?? false,
+        ));
+
+        // Logging one rep under target must not bump or carry-forward the demo weights.
+        $barbell = Routine::query()->where('user_id', $user->id)->where('name', 'Barbell Strength')->firstOrFail();
+        $barbell->load('blocks.blockExercises');
+        $this->assertSame(80000, $barbell->blocks[0]->blockExercises[0]->working_weight_g);
+        $this->assertSame(0, BumpRecord::query()->count());
+    }
+
+    private function seededWorkout(User $user, string $routineName): Workout
+    {
+        $routine = Routine::query()->where('user_id', $user->id)->where('name', $routineName)->firstOrFail();
+
+        return $routine->workouts()->firstOrFail();
+    }
+
+    /**
+     * @return Collection<int, WorkoutSet>
+     */
+    private function seededSets(Workout $workout)
+    {
+        return WorkoutSet::query()
+            ->whereHas('setGroup.block', fn ($query) => $query->where('workout_id', $workout->id))
+            ->get();
+    }
+
+    private function seedUserWithCatalog(): User
+    {
+        $this->seed(RoleSeeder::class);
+        $this->seed(ExerciseProfileSeeder::class);
+        $this->seedCatalogExercises();
+
+        return User::factory()->withRole('user')->create([
+            'email' => 'user1@test.com',
+        ]);
     }
 
     private function seedCatalogExercises(): void

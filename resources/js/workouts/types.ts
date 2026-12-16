@@ -29,6 +29,8 @@ export type PlayerSet = {
     target_duration_seconds?: number | null;
     logged_duration_seconds?: number | null;
     is_skipped?: boolean;
+    /** ISO 8601 log time, or null while the set is still incomplete. */
+    completed_at?: string | null;
 };
 
 export type PlayerBlockExercise = {
@@ -43,6 +45,8 @@ export type PlayerBlockExercise = {
     position: number;
     prescription_mode?: 'reps' | 'duration';
     prescribed_duration_seconds?: number | null;
+    primary_muscle_group_slug?: string | null;
+    secondary_muscle_group_slug?: string | null;
 };
 
 export type PlayerBlock = {
@@ -68,6 +72,9 @@ export type WorkoutPayload = {
     status: string;
     weight_unit: string;
     blocks: PlayerBlock[];
+    /** ISO 8601, null on an in-progress workout that has not started/finished. */
+    started_at?: string | null;
+    finished_at?: string | null;
 };
 
 export type SetupPhase = 'after_warm_up' | 'after_block' | 'after_warm_up_step' | 'before_circuit';

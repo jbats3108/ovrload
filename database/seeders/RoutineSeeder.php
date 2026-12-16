@@ -14,12 +14,25 @@ use App\Routines\Models\RoutineWarmUpStep;
 use App\Shared\Enums\BlockType;
 use App\Shared\Enums\PrescriptionMode;
 use App\Shared\Enums\SetGroupType;
+use App\Shared\Enums\WarmUpWeightMode;
 use App\Shared\Support\WarmUpStepSupport;
 use App\Shared\Support\Weight;
 use App\Users\Enums\ProgressionStyle;
 use App\Users\Enums\ProgressiveMidBlock;
 use App\Users\Enums\WarmUpDefaultsScope;
 use App\Users\Models\User;
+use App\Users\Services\PlateProfileService;
+use App\Workouts\Enums\WorkoutStatus;
+use App\Workouts\Exceptions\WorkoutServiceException;
+use App\Workouts\Models\Workout;
+use App\Workouts\Models\WorkoutBlockExercise;
+use App\Workouts\Models\WorkoutSet;
+use App\Workouts\Models\WorkoutSetGroup;
+use App\Workouts\Models\WorkoutSetSegment;
+use App\Workouts\Models\WorkoutWarmUpStep;
+use App\Workouts\Services\WorkoutService;
+use Carbon\Carbon;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -34,6 +47,9 @@ use RuntimeException;
  * | Superset Pump | Supersets, WU on some blocks only, mixed equipment | Straight |
  * | Dropset Finishers | Dropsets mixed with single sets, barbell + DB | Straight |
  * | Circuit Conditioning | Circuit ≥3 stations, mixed reps + duration, dual rest | Straight |
+ *
+ * Also seeds one finished workout per demo routine (see {@see self::seedDemoWorkouts()})
+ * so History, progression and the `.fit` export have data without playing a session.
  */
 final class RoutineSeeder extends Seeder
 {
@@ -86,6 +102,230 @@ final class RoutineSeeder extends Seeder
         $this->seedSupersetPump($user);
         $this->seedDropsetFinishers($user);
         $this->seedCircuitConditioning($user);
+
+        $this->seedDemoWorkouts($user);
+    }
+
+    /**
+     * One finished workout per demo routine, backdated so History reads like a real
+     * training block:
+     *
+     * | Routine | Seeded history |
+     * |---|---|
+     * | Barbell Strength | 2 days ago, ~60 min window, warm-ups + working sets |
+     * | Circuit Conditioning | 5 days ago, ~35 min window, rep + timed stations |
+     * | Superset Pump | 12 days ago, historical (started == finished, one instant) |
+     *
+     * Every set is logged one rep under the progression target at the routine's own
+     * working weight, so finishing never bumps or carry-forwards the seeded routine
+     * weights — the editor values stay exactly as the class docblock describes.
+     */
+    private function seedDemoWorkouts(User $user): void
+    {
+        $this->seedFinishedWorkout($user, 'Barbell Strength', daysAgo: 2, startHour: 18, activeMinutes: 58);
+        $this->seedFinishedWorkout($user, 'Circuit Conditioning', daysAgo: 5, startHour: 7, activeMinutes: 32);
+        $this->seedHistoricalWorkout($user, 'Superset Pump', daysAgo: 12, startHour: 19, activeMinutes: 44);
+    }
+
+    private function seedFinishedWorkout(User $user, string $routineName, int $daysAgo, int $startHour, int $activeMinutes): void
+    {
+        $start = Carbon::now()->subDays($daysAgo)->setTime($startHour, 5);
+
+        $this->seedWorkout($user, $routineName, $start, $start->copy()->addMinutes($activeMinutes), historical: false);
+    }
+
+    /**
+     * Historical shape: `started_at` and `finished_at` are the same instant, matching
+     * what logging a past session without the player produces. The `.fit` export
+     * rebuilds a window from set durations in that case.
+     */
+    private function seedHistoricalWorkout(User $user, string $routineName, int $daysAgo, int $startHour, int $activeMinutes): void
+    {
+        $start = Carbon::now()->subDays($daysAgo)->setTime($startHour, 30);
+
+        $this->seedWorkout($user, $routineName, $start, $start->copy(), historical: true);
+    }
+
+    private function seedWorkout(User $user, string $routineName, CarbonInterface $start, CarbonInterface $end, bool $historical): void
+    {
+        $routine = Routine::query()
+            ->where('user_id', $user->id)
+            ->where('name', $routineName)
+            ->first();
+
+        // Never overwrite a workout the user logged themselves for this routine.
+        if ($routine === null || $routine->workouts()->exists()) {
+            return;
+        }
+
+        $workoutService = app(WorkoutService::class);
+        $workout = $workoutService->createWorkout($routine);
+
+        $workout->load([
+            'blocks.blockExercises',
+            'blocks.setGroups.warmUpSteps',
+            'blocks.setGroups.sets.segments',
+        ]);
+
+        $defaultBarWeightG = app(PlateProfileService::class)->defaultBarWeightG($user);
+        $completionOrder = [];
+
+        foreach ($workout->blocks->sortBy('position') as $block) {
+            foreach ($block->setGroups->sortBy(fn (WorkoutSetGroup $group): int => $group->type === SetGroupType::WarmUp ? 0 : 1) as $group) {
+                $sortedSets = $group->sets->sortBy(
+                    fn (WorkoutSet $set): string => sprintf('%04d-%04d', $set->set_index, $set->workout_block_exercise_id)
+                );
+
+                foreach ($sortedSets as $set) {
+                    $exercise = $block->blockExercises->firstWhere('id', $set->workout_block_exercise_id);
+
+                    if (! $exercise instanceof WorkoutBlockExercise) {
+                        continue;
+                    }
+
+                    $this->logDemoSet($workoutService, $set, $exercise, $group, $defaultBarWeightG);
+                    $completionOrder[] = $set->id;
+                }
+            }
+        }
+
+        $workoutService->finishWorkout($workout);
+
+        $this->applySeededTimeline($workout->fresh(['blocks.setGroups.warmUpSteps']), $start, $end, $completionOrder, $historical);
+    }
+
+    /**
+     * Log one demo set at the routine's own working weight, one rep under target.
+     *
+     * @throws WorkoutServiceException
+     */
+    private function logDemoSet(
+        WorkoutService $workoutService,
+        WorkoutSet $set,
+        WorkoutBlockExercise $exercise,
+        WorkoutSetGroup $group,
+        ?int $defaultBarWeightG,
+    ): void {
+        if ($exercise->isTimed()) {
+            $workoutService->completeSet(
+                $set,
+                durationSeconds: $exercise->prescribed_duration_seconds ?? 30,
+                weightGrams: 0,
+            );
+
+            return;
+        }
+
+        $reps = max(1, $this->demoReps($exercise, $group, $set) - 1);
+
+        if ($set->isDropset()) {
+            /** @var list<int> $segments */
+            $segments = $set->segments
+                ->sortBy('position')
+                ->map(static fn (WorkoutSetSegment $segment): int => (int) $segment->weight_g)
+                ->values()
+                ->all();
+
+            $workoutService->completeSet($set, reps: $reps, segmentWeightGrams: $segments);
+
+            return;
+        }
+
+        $workoutService->completeSet(
+            $set,
+            reps: $reps,
+            weightGrams: $this->demoWeightG($exercise, $group, $set, $defaultBarWeightG),
+        );
+    }
+
+    private function demoReps(WorkoutBlockExercise $exercise, WorkoutSetGroup $group, WorkoutSet $set): int
+    {
+        if ($group->type === SetGroupType::WarmUp) {
+            $step = $group->warmUpSteps->firstWhere('position', $set->set_index + 1);
+
+            return $step instanceof WorkoutWarmUpStep ? (int) $step->reps : 5;
+        }
+
+        return (int) ($exercise->prescribed_reps ?? 8);
+    }
+
+    private function demoWeightG(
+        WorkoutBlockExercise $exercise,
+        WorkoutSetGroup $group,
+        WorkoutSet $set,
+        ?int $defaultBarWeightG,
+    ): int {
+        if ($group->type !== SetGroupType::WarmUp) {
+            return (int) $exercise->working_weight_g;
+        }
+
+        $step = $group->warmUpSteps->firstWhere('position', $set->set_index + 1);
+
+        if (! $step instanceof WorkoutWarmUpStep) {
+            return (int) $exercise->working_weight_g;
+        }
+
+        $target = WarmUpStepSupport::targetWeightG(
+            $step->weight_mode ?? WarmUpWeightMode::Percent,
+            $step->percent_of_working,
+            (int) $exercise->working_weight_g,
+            $defaultBarWeightG,
+            $exercise->equipment,
+            $step->weight_g,
+        );
+
+        return $target ?? (int) $exercise->working_weight_g;
+    }
+
+    /**
+     * Backdate the finished workout: walk the logged sets in play order, give each a
+     * plausible active window plus its group rest, then pin the workout's own window.
+     *
+     * @param  list<int>  $completionOrder  set ids in the order they were logged
+     */
+    private function applySeededTimeline(
+        Workout $workout,
+        CarbonInterface $start,
+        CarbonInterface $end,
+        array $completionOrder,
+        bool $historical,
+    ): void {
+        $sets = WorkoutSet::query()
+            ->whereIn('id', $completionOrder)
+            ->with('setGroup')
+            ->get()
+            ->keyBy('id');
+
+        $cursor = $start->copy();
+
+        foreach ($completionOrder as $setId) {
+            $set = $sets->get($setId);
+
+            if (! $set instanceof WorkoutSet) {
+                continue;
+            }
+
+            $group = $set->setGroup;
+            $cursor->addSeconds($this->demoActiveSeconds($set, $group));
+
+            $set->completed_at = Carbon::instance($historical ? $start->copy() : $cursor->copy());
+            $set->save();
+            $cursor->addSeconds(max(0, (int) $group->rest_seconds));
+        }
+
+        $workout->started_at = Carbon::instance($start->copy());
+        $workout->finished_at = Carbon::instance($historical ? $start->copy() : $end->copy());
+        $workout->status = WorkoutStatus::Finished;
+        $workout->save();
+    }
+
+    private function demoActiveSeconds(WorkoutSet $set, WorkoutSetGroup $group): int
+    {
+        if ($set->duration_seconds !== null) {
+            return max(5, (int) $set->duration_seconds);
+        }
+
+        return $group->type === SetGroupType::WarmUp ? 30 : 45;
     }
 
     private function replaceDemoRoutines(User $user): void
