@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
+import { downloadFitFile, encodeWorkoutFit, fitFileNameFor } from '@/workouts/lib/fitEncoder';
 import { circuitExerciseSummaries, historyBlockTitle, historyRowsForBlock, historyWarmUpGroups } from '@/workouts/lib/historyDisplay';
 import { useHistoryDelete } from '@/workouts/lib/historyMutations';
+import { buildWorkoutSummary } from '@/workouts/lib/workoutSummary';
 import type { WorkoutPayload } from '@/workouts/types';
 import { Head, useForm } from '@inertiajs/vue3';
-import { Trash2 } from 'lucide-vue-next';
+import { Copy, Download, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { update as historyUpdate } from '@/routes/history';
 
@@ -63,6 +65,56 @@ const saveWorkout = () => {
 };
 
 const removeWorkout = () => deleteWorkout(props.history.workout.id, props.history.workout.routine_name);
+
+const exporting = ref(false);
+const copying = ref(false);
+const copied = ref(false);
+const exportError = ref('');
+let copiedResetHandle: number | undefined;
+
+const canExport = computed(() => !exporting.value && !copying.value);
+
+const exportFit = async () => {
+    if (!canExport.value) {
+        return;
+    }
+
+    exporting.value = true;
+    exportError.value = '';
+
+    try {
+        // The FIT SDK is large; it is imported lazily inside the encoder.
+        const bytes = await encodeWorkoutFit(props.history.workout);
+
+        downloadFitFile(bytes, fitFileNameFor(props.history.workout));
+    } catch {
+        exportError.value = 'Could not build the .fit file. Please try again.';
+    } finally {
+        exporting.value = false;
+    }
+};
+
+const copySummary = async () => {
+    if (!canExport.value) {
+        return;
+    }
+
+    copying.value = true;
+    exportError.value = '';
+
+    try {
+        await navigator.clipboard.writeText(buildWorkoutSummary(props.history.workout));
+        copied.value = true;
+        window.clearTimeout(copiedResetHandle);
+        copiedResetHandle = window.setTimeout(() => {
+            copied.value = false;
+        }, 2000);
+    } catch {
+        exportError.value = 'Could not copy to the clipboard. Copy it from the summary instead.';
+    } finally {
+        copying.value = false;
+    }
+};
 </script>
 
 <template>
@@ -76,16 +128,42 @@ const removeWorkout = () => deleteWorkout(props.history.workout.id, props.histor
                     <h1 class="mt-1 text-2xl font-semibold tracking-tight">{{ history.workout.routine_name }}</h1>
                     <p class="mt-1 font-mono text-xs text-muted-foreground">{{ history.workout.mode }}</p>
                 </div>
-                <button
-                    type="button"
-                    class="inline-flex items-center gap-1.5 rounded-md bg-destructive px-3 py-2 text-sm font-semibold text-destructive-foreground transition-colors hover:bg-destructive/90 disabled:opacity-50"
-                    :disabled="deleteForm.processing"
-                    @click="removeWorkout"
-                >
-                    <Trash2 class="size-4" />
-                    Delete
-                </button>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button
+                        type="button"
+                        class="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-muted disabled:opacity-50"
+                        :disabled="!canExport"
+                        @click="exportFit"
+                    >
+                        <Download class="size-4" />
+                        {{ exporting ? 'Building .fit…' : 'Export .FIT (Garmin / Strava)' }}
+                    </button>
+                    <button
+                        type="button"
+                        class="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
+                        :disabled="!canExport"
+                        @click="copySummary"
+                    >
+                        <Copy class="size-4" />
+                        {{ copied ? 'Copied' : 'Copy Workout Summary' }}
+                    </button>
+                    <button
+                        type="button"
+                        class="inline-flex items-center gap-1.5 rounded-md bg-destructive px-3 py-2 text-sm font-semibold text-destructive-foreground transition-colors hover:bg-destructive/90 disabled:opacity-50"
+                        :disabled="deleteForm.processing"
+                        @click="removeWorkout"
+                    >
+                        <Trash2 class="size-4" />
+                        Delete
+                    </button>
+                </div>
             </div>
+
+            <p v-if="exportError" role="alert" class="text-sm text-destructive">{{ exportError }}</p>
+            <p v-else class="text-xs text-muted-foreground">
+                Heart rate is estimated from your sets and rests — OVRLOAD does not record heart rate. Upload the .fit in Garmin Connect or Strava;
+                nothing syncs automatically.
+            </p>
 
             <form class="flex flex-col gap-5" @submit.prevent="saveWorkout">
                 <section

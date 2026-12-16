@@ -265,6 +265,27 @@ function recentlyAdded(item: (typeof backlogItems)[number]): boolean {
                 </article>
 
                 <article class="border-t border-border pt-6">
+                    <h2 class="text-lg font-semibold">Can I send my workouts to Garmin or Strava?</h2>
+                    <div class="mt-2 space-y-3 text-muted-foreground">
+                        <p>
+                            Yes. Open a finished session in
+                            <span class="font-medium text-foreground">History</span>
+                            and choose <span class="font-medium text-foreground">Export .FIT (Garmin / Strava)</span>. You get a
+                            <code>.fit</code>
+                            activity file with your exercises, sets, reps, weights and rest intervals that you can upload to Garmin Connect — so the
+                            session lands in your history there instead of showing as an empty gap. If your Garmin account syncs to Strava, it then
+                            appears in Strava too. <span class="font-medium text-foreground">Copy Workout Summary</span> puts a plain-text version of
+                            the session on your clipboard for a Strava description.
+                        </p>
+                        <p>
+                            Two things to know. <BrandName /> doesn’t record heart rate, so the exported file carries an estimate built from your sets
+                            and rests rather than a measured trace. And the export is a manual file — there’s no direct Garmin or Strava connection
+                            yet.
+                        </p>
+                    </div>
+                </article>
+
+                <article class="border-t border-border pt-6">
                     <h2 class="text-lg font-semibold">Is my data safe?</h2>
                     <div class="mt-2 space-y-3 text-muted-foreground">
                         <p>

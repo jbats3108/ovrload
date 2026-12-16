@@ -25,6 +25,7 @@ const toc = [
     { href: '#bump', label: 'Bumps' },
     { href: '#deload', label: 'Deloads' },
     { href: '#afterward', label: 'After you finish' },
+    { href: '#export', label: 'Export to Garmin / Strava' },
     { href: '#features', label: 'Features' },
 ] as const;
 </script>
@@ -408,6 +409,14 @@ const toc = [
                     Working-set rows show their optional notes beside the logged load; saving a note does not alter progression. Dashboard shows a
                     short strip of recent finishes.
                 </p>
+                <p class="text-muted-foreground">
+                    Each finished session also has
+                    <strong class="text-foreground">Export .FIT (Garmin / Strava)</strong>
+                    and
+                    <strong class="text-foreground">Copy Workout Summary</strong>
+                    — see
+                    <a href="#export" class="font-medium text-primary underline-offset-2 hover:underline">Export to Garmin / Strava</a>.
+                </p>
                 <TutorialShot
                     name="afterward"
                     alt="History list of finished workouts"
@@ -416,6 +425,30 @@ const toc = [
                 <p v-if="isSignedIn" class="flex flex-wrap gap-x-4 gap-y-2">
                     <Link :href="historyIndex.url()" class="font-medium text-primary underline-offset-2 hover:underline">Open History</Link>
                     <Link :href="dashboard.url()" class="font-medium text-primary underline-offset-2 hover:underline">Back to Dashboard</Link>
+                </p>
+            </section>
+
+            <section id="export" class="mt-12 scroll-mt-20 space-y-3">
+                <h2 class="text-2xl font-bold tracking-tight">Export to Garmin / Strava</h2>
+                <p class="text-muted-foreground">
+                    Open a finished session from <strong class="text-foreground">History</strong> and use
+                    <strong class="text-foreground">Export .FIT (Garmin / Strava)</strong>. You get a
+                    <span class="font-mono text-foreground">.fit</span>
+                    activity file containing that session’s exercises, sets, reps, weights and rest intervals, built to import cleanly into Garmin
+                    Connect — so the training window is recorded there instead of showing as an empty gap. If your Garmin account syncs to Strava, the
+                    session then appears in Strava as an activity.
+                </p>
+                <p class="text-muted-foreground">
+                    <strong class="text-foreground">Copy Workout Summary</strong> puts a plain-text version of the same session on your clipboard —
+                    exercises, sets, reps and weights — ready to paste into a Strava activity description if you’d rather log it that way.
+                </p>
+                <p class="text-muted-foreground">
+                    Two limits worth knowing. <BrandName /> does not record heart rate, so the exported file carries an estimated heart-rate curve
+                    derived from your sets and rests, not a measured one. And the export is a manual file: nothing is sent to Garmin or Strava until
+                    you upload it yourself.
+                </p>
+                <p v-if="isSignedIn">
+                    <Link :href="historyIndex.url()" class="font-medium text-primary underline-offset-2 hover:underline">Open History</Link>
                 </p>
             </section>
 
@@ -463,6 +496,14 @@ const toc = [
                     <li>
                         <p class="font-medium text-foreground">Data export</p>
                         <p class="mt-1">Account lets you download or delete your account data when you need a copy or a way out.</p>
+                    </li>
+                    <li>
+                        <p class="font-medium text-foreground">Garmin / Strava export</p>
+                        <p class="mt-1">
+                            Export a finished workout as a .fit file for Garmin Connect (and any Garmin → Strava sync), or copy a plain-text summary
+                            for a Strava description. See
+                            <a href="#export" class="font-medium text-primary underline-offset-2 hover:underline">Export to Garmin / Strava</a>.
+                        </p>
                     </li>
                 </ul>
             </section>

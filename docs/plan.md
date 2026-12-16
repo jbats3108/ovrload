@@ -28,8 +28,8 @@ Open items only — `/beta-tester-faqs` is the record for what already shipped.
 
 ### Parked (internal — not on public FAQ)
 
-- **Strava integration** — OAuth / export / privacy grill later
-- **Garmin sync** — after Strava
+- **Strava integration** — OAuth / direct sync / privacy grill later (manual `.fit` export + copy summary shipped)
+- **Garmin sync** — after Strava; the manual `.fit` payload generator is the foundation
 - **Ad-hoc / off-routine historical log (C2)** — log a lift not on a routine session; own grill (maybe after Play ad-hoc)
 - **Benchmark exercises / 1RMs** — track reference lifts / estimated maxes
 - **In-app product tour** — after the public `/tutorial` page; own grill
