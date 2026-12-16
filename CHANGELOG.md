@@ -1,5 +1,32 @@
 # Changelog
 
+## [1.2.0](https://github.com/jbats3108/ovrload/compare/v1.1.0...v1.2.0) (2026-12-16)
+
+
+### Features
+
+* **history:** export a workout as .fit and copy its summary ([43cc4de](https://github.com/jbats3108/ovrload/commit/43cc4de01f295f8838b4818aa2b1fc59e9f7e2cc))
+* **seeders:** seed finished demo workouts with backdated windows ([d94d167](https://github.com/jbats3108/ovrload/commit/d94d1674062ae1e6864fb92948e1d1b2380f6e77))
+* **workouts:** add FIT category, timeline and summary helpers ([f1d3f45](https://github.com/jbats3108/ovrload/commit/f1d3f45d058ca5022a558c16ef7451fe74a20c67))
+* **workouts:** encode finished workouts as a FIT activity ([95bcbab](https://github.com/jbats3108/ovrload/commit/95bcbab9e5552814bf08243db7be5399ba0a5974))
+* **workouts:** export finished workouts as .fit for Garmin and Strava ([f37d423](https://github.com/jbats3108/ovrload/commit/f37d42308511fed8760d8c589d4e42e5622109d5))
+* **workouts:** expose FIT export metadata on the player payload ([c6de240](https://github.com/jbats3108/ovrload/commit/c6de24026f80c75e0df4bbb215d43972f7c70603))
+
+
+### Bug Fixes
+
+* block muscle-group delete when exercises still reference it ([ffd198d](https://github.com/jbats3108/ovrload/commit/ffd198da8bce066df42227a91d448b5ae3a69d6d))
+* **deps:** bump framework and json5 past security advisories ([1785168](https://github.com/jbats3108/ovrload/commit/178516824f64dc9545dd1df74d4f8c455712815d))
+* **deps:** bump framework and json5 past security advisories ([1fa23bb](https://github.com/jbats3108/ovrload/commit/1fa23bbe12e413f55060d5c90ebcbdeb94c92e67))
+* **deps:** patch symfony components for the 2026-12-16 security release ([b28f6e4](https://github.com/jbats3108/ovrload/commit/b28f6e4781ee669725981e2cbc15d7ba8cf93446))
+* **deps:** patch symfony components for the 2026-12-16 security release ([b852a1a](https://github.com/jbats3108/ovrload/commit/b852a1ae4951f9474fceb6ff803939bf0075b0ef))
+* enforce shared exercise slug uniqueness and shared-only deletes ([625782b](https://github.com/jbats3108/ovrload/commit/625782bc7c49d5930f80517a1c1358ed43809519))
+* guard shell mutations and align admin catalog filter fields ([d14a926](https://github.com/jbats3108/ovrload/commit/d14a9267717ed7338aeebbc034728009db8cad40))
+* remove obsolete muscle group mutation state ([f99ffef](https://github.com/jbats3108/ovrload/commit/f99ffef8efe49921dfaca34460f9150d06b69f2a))
+* restore skip-rest confirmation in RestStage ([#19](https://github.com/jbats3108/ovrload/issues/19)) ([3ea3c09](https://github.com/jbats3108/ovrload/commit/3ea3c0968d8fd41bcbf7d46bb459651b2dd5538b))
+* Shared + FE shell code review (slice 5) ([bf57300](https://github.com/jbats3108/ovrload/commit/bf573001fe0eadddfbc1b9d4d6bc5ee3cdac2b2b))
+* **workouts:** write the FIT activity summary and timer framing ([c0a8ed1](https://github.com/jbats3108/ovrload/commit/c0a8ed12982d753c7acc067ea2d46c9d03b9b76c))
+
 ## [1.1.0](https://github.com/jbats3108/ovrload/compare/v1.0.1...v1.1.0) (2026-12-16)
 
 
