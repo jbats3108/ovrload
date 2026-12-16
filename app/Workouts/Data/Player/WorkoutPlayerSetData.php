@@ -46,6 +46,7 @@ class WorkoutPlayerSetData extends Data
         public readonly ?int $targetDurationSeconds = null,
         public readonly ?int $loggedDurationSeconds = null,
         public readonly bool $isSkipped = false,
+        public readonly ?string $completedAt = null,
     ) {}
 
     public static function fromSet(
@@ -115,6 +116,7 @@ class WorkoutPlayerSetData extends Data
             targetDurationSeconds: $groupType === SetGroupType::WarmUp ? null : $prescribedDurationSeconds,
             loggedDurationSeconds: $set->duration_seconds,
             isSkipped: (bool) $set->is_skipped,
+            completedAt: $set->completed_at?->toIso8601String(),
         );
     }
 }

@@ -24,6 +24,8 @@ class WorkoutPlayerExerciseData extends Data
         public readonly int $position,
         public readonly string $prescriptionMode = 'reps',
         public readonly ?int $prescribedDurationSeconds = null,
+        public readonly ?string $primaryMuscleGroupSlug = null,
+        public readonly ?string $secondaryMuscleGroupSlug = null,
     ) {}
 
     public static function fromBlockExercise(WorkoutBlockExercise $exercise): self
@@ -40,6 +42,10 @@ class WorkoutPlayerExerciseData extends Data
             position: $exercise->position,
             prescriptionMode: ($exercise->prescription_mode ?? PrescriptionMode::Reps)->value,
             prescribedDurationSeconds: $exercise->prescribed_duration_seconds,
+            // Category metadata for the .fit export (Garmin sets need a category/subtype).
+            // Read from the live catalog; absent when the exercise was hard-removed.
+            primaryMuscleGroupSlug: $exercise->exercise?->primaryMuscleGroup?->slug,
+            secondaryMuscleGroupSlug: $exercise->exercise?->secondaryMuscleGroup?->slug,
         );
     }
 }

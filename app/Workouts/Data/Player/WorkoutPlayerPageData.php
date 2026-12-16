@@ -30,6 +30,8 @@ class WorkoutPlayerPageData extends Data
         public readonly string $weightUnit,
         #[DataCollectionOf(WorkoutPlayerBlockData::class)]
         public readonly DataCollection $blocks,
+        public readonly ?string $startedAt = null,
+        public readonly ?string $finishedAt = null,
     ) {}
 
     public static function fromWorkout(Workout $workout, User $user): self
@@ -37,6 +39,9 @@ class WorkoutPlayerPageData extends Data
         $workout->loadMissing([
             'routine',
             'blocks.blockExercises',
+            'blocks.blockExercises.exercise' => fn ($query) => $query
+                ->withTrashed()
+                ->with(['primaryMuscleGroup:id,slug', 'secondaryMuscleGroup:id,slug']),
             'blocks.setGroups.sets.segments',
             'blocks.setGroups.warmUpSteps',
         ]);
@@ -55,6 +60,9 @@ class WorkoutPlayerPageData extends Data
                 $workout->blocks->map(fn (WorkoutBlock $block): WorkoutPlayerBlockData => WorkoutPlayerBlockData::fromBlock($block, $defaultBarWeightG)),
                 DataCollection::class,
             ),
+            // The .fit export needs a closed window; historical workouts set both to the same instant.
+            startedAt: $workout->started_at?->toIso8601String(),
+            finishedAt: $workout->finished_at?->toIso8601String(),
         );
     }
 }

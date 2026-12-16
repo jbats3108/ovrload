@@ -80,6 +80,35 @@ class WorkoutHistoryControllerTest extends TestCase
     }
 
     #[Test]
+    public function show_exposes_fit_export_metadata(): void
+    {
+        [$workout] = $this->createFinishedWorkout();
+
+        $workout->load(['blocks.blockExercises.exercise.primaryMuscleGroup', 'blocks.setGroups.sets']);
+        $blockExercise = $workout->blocks->firstOrFail()->blockExercises->firstOrFail();
+        $expectedMuscleGroupSlug = $blockExercise->exercise?->primaryMuscleGroup?->slug;
+        $set = $workout->blocks->firstOrFail()->setGroups->firstOrFail()->sets->firstOrFail();
+
+        $startedAt = $workout->started_at?->toIso8601String();
+        $finishedAt = $workout->finished_at?->toIso8601String();
+        $completedAt = $set->completed_at?->toIso8601String();
+
+        $this->assertNotNull($startedAt);
+        $this->assertNotNull($finishedAt);
+        $this->assertNotNull($completedAt);
+        $this->assertNotNull($expectedMuscleGroupSlug);
+
+        $this->actingAs($this->user)
+            ->get(route('history.show', $workout))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page): Assert => $page
+                ->where('history.workout.started_at', $startedAt)
+                ->where('history.workout.finished_at', $finishedAt)
+                ->where('history.workout.blocks.0.exercises.0.primary_muscle_group_slug', $expectedMuscleGroupSlug)
+                ->where('history.workout.blocks.0.sets.0.completed_at', $completedAt));
+    }
+
+    #[Test]
     public function show_redirects_for_in_progress_workout(): void
     {
         $workout = $this->createPlayableWorkout();
