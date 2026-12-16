@@ -210,6 +210,41 @@ describe('encodeWorkoutFit', () => {
         expect((messages.exerciseTitleMesgs ?? []).map((title) => title.exerciseCategory)).toEqual(['benchPress', 'squat']);
     });
 
+    it('writes the activity summary and timer framing that Garmin requires', async () => {
+        const block = makeBlock({ id: 10, sets: [makeSet({ id: 1, completed_at: at(0) })] });
+
+        const { messages } = decodeFit(await encodeWorkoutFit(makeWorkout([block])));
+        const activity = messages.activityMesgs?.[0];
+        const session = messages.sessionMesgs?.[0];
+        const timerEvents = (messages.eventMesgs ?? []).filter((event) => event.event === 'timer');
+
+        expect(activity).toBeDefined();
+        expect(activity?.numSessions).toBe(1);
+        expect(activity?.type).toBe('manual');
+        expect(activity?.event).toBe('activity');
+        expect(activity?.eventType).toBe('stop');
+        expect(activity?.totalTimerTime).toBe(session?.totalTimerTime);
+        expect(timerEvents.map((event) => event.eventType)).toEqual(['start', 'stopAll']);
+    });
+
+    it('writes messages in protocol order with the activity summary last', async () => {
+        const block = makeBlock({ id: 10, sets: [makeSet({ id: 1, completed_at: at(0) })] });
+        const bytes = await encodeWorkoutFit(makeWorkout([block]));
+        const order: number[] = [];
+
+        new Decoder(Stream.fromArrayBuffer(bytes.slice().buffer as ArrayBuffer)).read({
+            mesgListener: (mesgNum: number): void => {
+                order.push(mesgNum);
+            },
+        });
+
+        expect(order[0]).toBe(0); // file_id
+        expect(order[1]).toBe(23); // device_info
+        expect(order[2]).toBe(21); // event: timer start
+        expect(order[order.length - 1]).toBe(34); // activity summary
+        expect(order.indexOf(18)).toBeGreaterThan(order.lastIndexOf(19)); // session after laps
+    });
+
     it('encodes a timed station without repetitions or weight', async () => {
         const block = makeBlock({
             id: 10,

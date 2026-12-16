@@ -7,8 +7,10 @@ import type { PlayerBlock, PlayerSet, WorkoutPayload } from '@/workouts/types';
  * `@garmin/fitsdk` encoder (loaded lazily so the SDK never lands in the initial
  * bundle, and never during SSR).
  *
- * Message order follows the protocol: file_id → device_info → record stream →
- * exercise_title/set detail → lap → session.
+ * Message order follows the protocol: file_id → device_info → timer start event →
+ * record stream → exercise_title/set detail → timer stop event → lap → session →
+ * activity. The trailing `activity` summary is what Garmin (and most validators)
+ * read for totals — a file without it is refused as having no activity.
  *
  * Values marked "profile" below are enum numbers copied from the SDK profile
  * (21.223.0); see `fitCategories.ts` for the exercise category tables.
@@ -27,7 +29,11 @@ const SET_TYPE_REST = 0; // profile: setType.rest
 const SET_TYPE_ACTIVE = 1; // profile: setType.active
 const WEIGHT_UNIT_KILOGRAM = 1; // profile: fitBaseUnit.kilogram
 const EVENT_TIMER = 0; // profile: event.timer
+const EVENT_ACTIVITY = 26; // profile: event.activity
+const EVENT_TYPE_START = 0; // profile: eventType.start
 const EVENT_TYPE_STOP = 1; // profile: eventType.stop
+const EVENT_TYPE_STOP_ALL = 4; // profile: eventType.stopAll
+const ACTIVITY_TYPE_MANUAL = 0; // profile: activity.manual
 const SESSION_TRIGGER_ACTIVITY_END = 0; // profile: sessionTrigger.activityEnd
 
 const PRODUCT_NAME = 'OVRLOAD';
@@ -162,6 +168,15 @@ export async function encodeWorkoutFit(workout: WorkoutPayload): Promise<Uint8Ar
         productName: PRODUCT_NAME,
     });
 
+    // Timer framing so Garmin bounds the activity window from the file itself.
+    write({
+        mesgNum: 21,
+        timestamp: new Date(timeline.startMs),
+        event: EVENT_TIMER,
+        eventType: EVENT_TYPE_START,
+        eventGroup: 0,
+    });
+
     timeline.records.forEach((record) => {
         write({ mesgNum: 20, timestamp: new Date(record.timestampMs), heartRate: record.heartRate });
     });
@@ -221,6 +236,14 @@ export async function encodeWorkoutFit(workout: WorkoutPayload): Promise<Uint8Ar
         });
     });
 
+    write({
+        mesgNum: 21,
+        timestamp: new Date(timeline.endMs),
+        event: EVENT_TIMER,
+        eventType: EVENT_TYPE_STOP_ALL,
+        eventGroup: 0,
+    });
+
     timeline.laps.forEach((lap, index) => {
         const lapRecords = timeline.records.filter((record) => record.timestampMs >= lap.startMs && record.timestampMs <= lap.endMs);
         const lapHeartRates = lapRecords.map((record) => record.heartRate);
@@ -262,6 +285,19 @@ export async function encodeWorkoutFit(workout: WorkoutPayload): Promise<Uint8Ar
         firstLapIndex: 0,
         numLaps: timeline.laps.length,
         trigger: SESSION_TRIGGER_ACTIVITY_END,
+    });
+
+    // The activity summary must be the last message in the file. Garmin Connect and
+    // most FIT consumers require it for totals and to treat the file as an activity.
+    write({
+        mesgNum: 34,
+        timestamp: new Date(timeline.endMs),
+        totalTimerTime: Math.max(1, timeline.activeSeconds),
+        numSessions: 1,
+        type: ACTIVITY_TYPE_MANUAL,
+        event: EVENT_ACTIVITY,
+        eventType: EVENT_TYPE_STOP,
+        eventGroup: 0,
     });
 
     return encoder.close();
