@@ -3,22 +3,21 @@
 namespace App\Workouts\Models;
 
 use App\Shared\Enums\WarmUpWeightMode;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Override;
 
+#[Fillable([
+    'workout_set_group_id',
+    'position',
+    'weight_mode',
+    'percent_of_working',
+    'weight_g',
+    'reps',
+    'has_setup_after',
+])]
 class WorkoutWarmUpStep extends Model
 {
-    #[Override]
-    protected $fillable = [
-        'workout_set_group_id',
-        'position',
-        'weight_mode',
-        'percent_of_working',
-        'weight_g',
-        'reps',
-        'has_setup_after',
-    ];
-
     /** @return array<string, string> */
     #[Override]
     protected function casts(): array

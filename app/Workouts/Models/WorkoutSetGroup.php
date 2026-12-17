@@ -3,21 +3,20 @@
 namespace App\Workouts\Models;
 
 use App\Shared\Enums\SetGroupType;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Override;
 
+#[Fillable([
+    'workout_block_id',
+    'type',
+    'set_count',
+    'rest_seconds',
+])]
 class WorkoutSetGroup extends Model
 {
-    #[Override]
-    protected $fillable = [
-        'workout_block_id',
-        'type',
-        'set_count',
-        'rest_seconds',
-    ];
-
     /** @return array<string, string> */
     #[Override]
     protected function casts(): array

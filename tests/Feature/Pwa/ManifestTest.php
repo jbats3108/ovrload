@@ -41,9 +41,9 @@ class ManifestTest extends TestCase
         $response = $this->actingAs($this->user)->get(route('dashboard'));
 
         $response->assertOk();
-        $response->assertSee('rel="manifest" href="/manifest.webmanifest"', false);
-        $response->assertSee('name="apple-mobile-web-app-capable" content="yes"', false);
-        $response->assertSee('name="apple-mobile-web-app-title" content="OVRLOAD"', false);
+        $response->assertSeeHtml('rel="manifest" href="/manifest.webmanifest"');
+        $response->assertSeeHtml('name="apple-mobile-web-app-capable" content="yes"');
+        $response->assertSeeHtml('name="apple-mobile-web-app-title" content="OVRLOAD"');
     }
 
     #[Test]

@@ -5,29 +5,28 @@ namespace App\Workouts\Models;
 use App\Exercises\Enums\ExerciseEquipment;
 use App\Exercises\Models\Exercise;
 use App\Shared\Enums\PrescriptionMode;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Override;
 
+#[Fillable([
+    'workout_block_id',
+    'exercise_id',
+    'position',
+    'exercise_name',
+    'equipment',
+    'prescription_mode',
+    'prescribed_duration_seconds',
+    'working_weight_g',
+    'note',
+    'prescribed_reps',
+    'achievement_floor',
+    'progression_target',
+])]
 class WorkoutBlockExercise extends Model
 {
-    #[Override]
-    protected $fillable = [
-        'workout_block_id',
-        'exercise_id',
-        'position',
-        'exercise_name',
-        'equipment',
-        'prescription_mode',
-        'prescribed_duration_seconds',
-        'working_weight_g',
-        'note',
-        'prescribed_reps',
-        'achievement_floor',
-        'progression_target',
-    ];
-
     /** @return array<string, string> */
     #[Override]
     protected function casts(): array
