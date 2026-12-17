@@ -5,34 +5,33 @@ namespace App\Routines\Models;
 use App\ExerciseProfiles\Models\ExerciseProfile;
 use App\Exercises\Models\Exercise;
 use App\Shared\Enums\PrescriptionMode;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Override;
 
+#[Fillable([
+    'routine_block_id',
+    'exercise_profile_id',
+    'exercise_profile_fingerprint',
+    'exercise_id',
+    'position',
+    'prescription_mode',
+    'prescribed_duration_seconds',
+    'working_weight_g',
+    'note',
+    'deload_exercise_id',
+    'deload_working_weight_g',
+    'deload_note',
+    'prescribed_reps',
+    'achievement_floor_override',
+    'floor_is_derived',
+    'progression_target_override',
+    'deload_weight_factor',
+    'deload_reps_factor',
+])]
 class RoutineBlockExercise extends Model
 {
-    #[Override]
-    protected $fillable = [
-        'routine_block_id',
-        'exercise_profile_id',
-        'exercise_profile_fingerprint',
-        'exercise_id',
-        'position',
-        'prescription_mode',
-        'prescribed_duration_seconds',
-        'working_weight_g',
-        'note',
-        'deload_exercise_id',
-        'deload_working_weight_g',
-        'deload_note',
-        'prescribed_reps',
-        'achievement_floor_override',
-        'floor_is_derived',
-        'progression_target_override',
-        'deload_weight_factor',
-        'deload_reps_factor',
-    ];
-
     /** @var array<string, mixed> */
     #[Override]
     protected $attributes = [

@@ -9,6 +9,10 @@ use App\Users\Models\User;
 use App\Workouts\Enums\WorkoutMode;
 use App\Workouts\Enums\WorkoutStatus;
 use Database\Factories\Workouts\WorkoutFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\RouteKey;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -18,26 +22,26 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 use Override;
 
+#[Fillable([
+    'user_id',
+    'routine_id',
+    'ulid',
+    'mode',
+    'progression_style',
+    'progressive_mid_block',
+    'status',
+    'notes',
+    'started_at',
+    'finished_at',
+])]
+#[UseFactory(WorkoutFactory::class)]
+#[RouteKey('ulid')]
 class Workout extends Model
 {
     /** @use HasFactory<WorkoutFactory> */
     use HasFactory;
 
     use SoftDeletes;
-
-    #[Override]
-    protected $fillable = [
-        'user_id',
-        'routine_id',
-        'ulid',
-        'mode',
-        'progression_style',
-        'progressive_mid_block',
-        'status',
-        'notes',
-        'started_at',
-        'finished_at',
-    ];
 
     #[Override]
     protected static function booted(): void
@@ -49,12 +53,6 @@ class Workout extends Model
 
             $workout->ulid = (string) Str::ulid();
         });
-    }
-
-    #[Override]
-    public function getRouteKeyName(): string
-    {
-        return 'ulid';
     }
 
     /** @return array<string, string> */
@@ -99,7 +97,8 @@ class Workout extends Model
      * @param  Builder<Workout>  $query
      * @return Builder<Workout>
      */
-    public function scopeFinished(Builder $query): Builder
+    #[Scope]
+    protected function finished(Builder $query): Builder
     {
         return $query->where('status', WorkoutStatus::Finished);
     }
@@ -108,7 +107,8 @@ class Workout extends Model
      * @param  Builder<Workout>  $query
      * @return Builder<Workout>
      */
-    public function scopeInProgress(Builder $query): Builder
+    #[Scope]
+    protected function inProgress(Builder $query): Builder
     {
         return $query->where('status', WorkoutStatus::InProgress);
     }
@@ -142,10 +142,5 @@ class Workout extends Model
         $latest = self::latestNonDeloadFinishedForRoutine($this->user, $this->routine_id);
 
         return $latest?->id === $this->id;
-    }
-
-    protected static function newFactory(): WorkoutFactory
-    {
-        return WorkoutFactory::new();
     }
 }

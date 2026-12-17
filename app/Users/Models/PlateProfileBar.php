@@ -2,19 +2,18 @@
 
 namespace App\Users\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Override;
 
+#[Fillable([
+    'plate_profile_id',
+    'name',
+    'weight_g',
+    'is_default',
+])]
 class PlateProfileBar extends Model
 {
-    #[Override]
-    protected $fillable = [
-        'plate_profile_id',
-        'name',
-        'weight_g',
-        'is_default',
-    ];
-
     /** @return array<string, string> */
     #[Override]
     protected function casts(): array

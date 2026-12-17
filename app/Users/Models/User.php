@@ -13,6 +13,9 @@ use App\Users\Enums\WarmUpDefaultsScope;
 use App\Users\Enums\WeightUnit;
 use App\Workouts\Models\Workout;
 use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -23,6 +26,25 @@ use Illuminate\Support\Facades\DB;
 use Override;
 use Spatie\Permission\Traits\HasRoles;
 
+#[Fillable([
+    'name',
+    'email',
+    'password',
+    'weight_unit',
+    'achievement_floor_default',
+    'progression_target_default',
+    'progression_style_default',
+    'progressive_mid_block_default',
+    'deload_every_n_default',
+    'warm_up_steps_default',
+    'warm_up_defaults_scope',
+    'default_exercise_profile_id',
+])]
+#[Hidden([
+    'password',
+    'remember_token',
+])]
+#[UseFactory(UserFactory::class)]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -30,30 +52,6 @@ class User extends Authenticatable
 
     use HasRoles;
     use Notifiable;
-
-    /** @var list<string> */
-    #[Override]
-    protected $fillable = [
-        'name',
-        'email',
-        'password',
-        'weight_unit',
-        'achievement_floor_default',
-        'progression_target_default',
-        'progression_style_default',
-        'progressive_mid_block_default',
-        'deload_every_n_default',
-        'warm_up_steps_default',
-        'warm_up_defaults_scope',
-        'default_exercise_profile_id',
-    ];
-
-    /** @var list<string> */
-    #[Override]
-    protected $hidden = [
-        'password',
-        'remember_token',
-    ];
 
     /** @return array<string, string> */
     #[Override]
@@ -178,10 +176,5 @@ class User extends Authenticatable
     public function plateProfile(): HasOne
     {
         return $this->hasOne(PlateProfile::class);
-    }
-
-    protected static function newFactory(): UserFactory
-    {
-        return UserFactory::new();
     }
 }

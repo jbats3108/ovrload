@@ -2,18 +2,16 @@
 
 namespace App\Users\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Override;
 
+#[Fillable([
+    'user_id',
+    'name',
+])]
 class PlateProfile extends Model
 {
-    #[Override]
-    protected $fillable = [
-        'user_id',
-        'name',
-    ];
-
     /** @return HasMany<PlateProfileBar, $this> */
     public function bars(): HasMany
     {

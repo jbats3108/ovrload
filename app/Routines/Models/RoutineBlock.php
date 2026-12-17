@@ -3,26 +3,25 @@
 namespace App\Routines\Models;
 
 use App\Shared\Enums\BlockType;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Override;
 
+#[Fillable([
+    'routine_id',
+    'shared_exercise_profile_id',
+    'shared_profile_fingerprint',
+    'position',
+    'type',
+    'is_superset',
+    'stage_rest_seconds',
+    'has_setup_after',
+    'has_setup_after_warm_up',
+])]
 class RoutineBlock extends Model
 {
-    #[Override]
-    protected $fillable = [
-        'routine_id',
-        'shared_exercise_profile_id',
-        'shared_profile_fingerprint',
-        'position',
-        'type',
-        'is_superset',
-        'stage_rest_seconds',
-        'has_setup_after',
-        'has_setup_after_warm_up',
-    ];
-
     /** @return array<string, string> */
     #[Override]
     protected function casts(): array
