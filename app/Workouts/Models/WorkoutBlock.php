@@ -3,27 +3,26 @@
 namespace App\Workouts\Models;
 
 use App\Shared\Enums\BlockType;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Override;
 
+#[Fillable([
+    'workout_id',
+    'position',
+    'type',
+    'is_superset',
+    'stage_rest_seconds',
+    'is_ad_hoc',
+    'is_parked',
+    'has_setup_after',
+    'has_setup_after_warm_up',
+])]
 class WorkoutBlock extends Model
 {
-    #[Override]
-    protected $fillable = [
-        'workout_id',
-        'position',
-        'type',
-        'is_superset',
-        'stage_rest_seconds',
-        'is_ad_hoc',
-        'is_parked',
-        'has_setup_after',
-        'has_setup_after_warm_up',
-    ];
-
     /** @return array<string, string> */
     #[Override]
     protected function casts(): array

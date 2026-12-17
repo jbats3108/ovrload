@@ -3,26 +3,26 @@
 namespace App\Auth\Models;
 
 use App\Users\Models\User;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Override;
 
+#[Fillable([
+    'token',
+    'created_by',
+    'role',
+    'note',
+    'email',
+    'expires_at',
+    'used_at',
+    'used_by',
+    'revoked_at',
+])]
 class RegistrationInvite extends Model
 {
-    #[Override]
-    protected $fillable = [
-        'token',
-        'created_by',
-        'role',
-        'note',
-        'email',
-        'expires_at',
-        'used_at',
-        'used_by',
-        'revoked_at',
-    ];
-
     /** @return array<string, string> */
     #[Override]
     protected function casts(): array
@@ -47,7 +47,8 @@ class RegistrationInvite extends Model
     }
 
     /** @param  Builder<static>  $query */
-    public function scopeUsable(Builder $query): void
+    #[Scope]
+    protected function usable(Builder $query): void
     {
         $query
             ->whereNull('used_at')

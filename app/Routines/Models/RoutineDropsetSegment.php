@@ -2,19 +2,18 @@
 
 namespace App\Routines\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Override;
 
+#[Fillable([
+    'routine_set_group_id',
+    'set_index',
+    'position',
+    'weight_g',
+])]
 class RoutineDropsetSegment extends Model
 {
-    #[Override]
-    protected $fillable = [
-        'routine_set_group_id',
-        'set_index',
-        'position',
-        'weight_g',
-    ];
-
     /** @return array<string, string> */
     #[Override]
     protected function casts(): array

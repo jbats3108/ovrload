@@ -11,6 +11,10 @@ use App\Users\Enums\ProgressiveMidBlock;
 use App\Users\Models\User;
 use App\Workouts\Models\Workout;
 use Database\Factories\RoutineFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\RouteKey;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -19,6 +23,17 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Override;
 
+#[Fillable([
+    'user_id',
+    'name',
+    'slug',
+    'deload_every_n',
+    'progression_style',
+    'progressive_mid_block',
+    'default_exercise_profile_id',
+])]
+#[UseFactory(RoutineFactory::class)]
+#[RouteKey('slug')]
 class Routine extends Model
 {
     /** @var list<string> */
@@ -53,17 +68,6 @@ class Routine extends Model
     use SoftDeletes;
 
     #[Override]
-    protected $fillable = [
-        'user_id',
-        'name',
-        'slug',
-        'deload_every_n',
-        'progression_style',
-        'progressive_mid_block',
-        'default_exercise_profile_id',
-    ];
-
-    #[Override]
     protected static function booted(): void
     {
         static::creating(function (Routine $routine): void {
@@ -78,12 +82,6 @@ class Routine extends Model
 
             $routine->slug = RoutineSlugGenerator::forUser($user, (string) $routine->name);
         });
-    }
-
-    #[Override]
-    public function getRouteKeyName(): string
-    {
-        return 'slug';
     }
 
     /** @return array<string, string> */
@@ -125,13 +123,9 @@ class Routine extends Model
     /**
      * @param  Builder<static>  $query
      */
-    public function scopeWithEditorStructure(Builder $query, bool $includeDeload = false): void
+    #[Scope]
+    protected function withEditorStructure(Builder $query, bool $includeDeload = false): void
     {
         $query->with($includeDeload ? self::EDITOR_STRUCTURE_WITH_DELOAD : self::EDITOR_STRUCTURE);
-    }
-
-    protected static function newFactory(): RoutineFactory
-    {
-        return RoutineFactory::new();
     }
 }

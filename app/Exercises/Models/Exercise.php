@@ -8,6 +8,9 @@ use App\Shared\Traits\HasName;
 use App\Shared\Traits\HasSlug;
 use App\Users\Models\User;
 use Database\Factories\ExerciseFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -16,6 +19,15 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use InvalidArgumentException;
 use Override;
 
+#[Fillable([
+    'user_id',
+    'name',
+    'slug',
+    'primary_muscle_group_id',
+    'secondary_muscle_group_id',
+    'equipment',
+])]
+#[UseFactory(ExerciseFactory::class)]
 class Exercise extends Model
 {
     /** @use HasFactory<ExerciseFactory> */
@@ -24,16 +36,6 @@ class Exercise extends Model
     use HasName;
     use HasSlug;
     use SoftDeletes;
-
-    #[Override]
-    protected $fillable = [
-        'user_id',
-        'name',
-        'slug',
-        'primary_muscle_group_id',
-        'secondary_muscle_group_id',
-        'equipment',
-    ];
 
     /** @return array<string, string> */
     #[Override]
@@ -70,7 +72,8 @@ class Exercise extends Model
      * @param  Builder<Exercise>  $query
      * @return Builder<Exercise>
      */
-    public function scopeShared(Builder $query): Builder
+    #[Scope]
+    protected function shared(Builder $query): Builder
     {
         return $query->whereNull('user_id');
     }
@@ -79,7 +82,8 @@ class Exercise extends Model
      * @param  Builder<Exercise>  $query
      * @return Builder<Exercise>
      */
-    public function scopeForUser(Builder $query, User $user): Builder
+    #[Scope]
+    protected function forUser(Builder $query, User $user): Builder
     {
         return $query->where(function (Builder $q) use ($user): void {
             $q->whereNull('user_id')->orWhere('user_id', $user->id);
@@ -99,10 +103,5 @@ class Exercise extends Model
         if (! $exists) {
             throw new InvalidArgumentException("Exercise {$exerciseId} is not available for this routine.");
         }
-    }
-
-    protected static function newFactory(): ExerciseFactory
-    {
-        return ExerciseFactory::new();
     }
 }

@@ -8,35 +8,35 @@ use App\ExerciseProfiles\Services\ExerciseProfileRecipe;
 use App\Shared\Support\WarmUpStepSupport;
 use App\Users\Models\User;
 use Database\Factories\ExerciseProfiles\Models\ExerciseProfileFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Override;
 
+#[Fillable([
+    'user_id',
+    'created_by_user_id',
+    'kind',
+    'status',
+    'name',
+    'slug',
+    'slug_scope',
+    'target_reps',
+    'floor_override',
+    'working_rest_seconds',
+    'warm_up_steps',
+    'deload_weight_factor',
+    'deload_reps_factor',
+    'recipe_fingerprint',
+    'published_at',
+])]
+#[UseFactory(ExerciseProfileFactory::class)]
 class ExerciseProfile extends Model
 {
     /** @use HasFactory<ExerciseProfileFactory> */
     use HasFactory;
-
-    /** @var list<string> */
-    #[Override]
-    protected $fillable = [
-        'user_id',
-        'created_by_user_id',
-        'kind',
-        'status',
-        'name',
-        'slug',
-        'slug_scope',
-        'target_reps',
-        'floor_override',
-        'working_rest_seconds',
-        'warm_up_steps',
-        'deload_weight_factor',
-        'deload_reps_factor',
-        'recipe_fingerprint',
-        'published_at',
-    ];
 
     /** @var array<string, mixed> */
     #[Override]
@@ -125,10 +125,5 @@ class ExerciseProfile extends Model
     public function resolvedFloor(): int
     {
         return $this->recipe()->resolvedFloor();
-    }
-
-    protected static function newFactory(): ExerciseProfileFactory
-    {
-        return ExerciseProfileFactory::new();
     }
 }

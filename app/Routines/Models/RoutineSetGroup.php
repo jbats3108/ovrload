@@ -3,20 +3,19 @@
 namespace App\Routines\Models;
 
 use App\Shared\Enums\SetGroupType;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Override;
 
+#[Fillable([
+    'routine_block_id',
+    'type',
+    'set_count',
+    'rest_seconds',
+])]
 class RoutineSetGroup extends Model
 {
-    #[Override]
-    protected $fillable = [
-        'routine_block_id',
-        'type',
-        'set_count',
-        'rest_seconds',
-    ];
-
     /** @return array<string, string> */
     #[Override]
     protected function casts(): array

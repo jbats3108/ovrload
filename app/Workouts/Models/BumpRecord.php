@@ -3,21 +3,20 @@
 namespace App\Workouts\Models;
 
 use App\Routines\Models\RoutineBlockExercise;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Override;
 
+#[Fillable([
+    'workout_id',
+    'routine_block_exercise_id',
+    'from_weight_g',
+    'to_weight_g',
+    'undone_at',
+])]
 class BumpRecord extends Model
 {
-    #[Override]
-    protected $fillable = [
-        'workout_id',
-        'routine_block_exercise_id',
-        'from_weight_g',
-        'to_weight_g',
-        'undone_at',
-    ];
-
     /** @return array<string, string> */
     #[Override]
     protected function casts(): array
