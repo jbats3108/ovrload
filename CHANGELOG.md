@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.1](https://github.com/jbats3108/ovrload/compare/v1.2.0...v1.2.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **deps:** bump guzzlehttp/guzzle to 8.8.1 for the proxy header advisory ([f3b7237](https://github.com/jbats3108/ovrload/commit/f3b723776f74f94f88929c570876d9147b2a1dd1))
+* **deps:** bump guzzlehttp/guzzle to 8.8.1 for the proxy header advisory ([cbb78b6](https://github.com/jbats3108/ovrload/commit/cbb78b6409fd9b4a871d904e49286f2dc83199d8))
+
 ## [1.2.0](https://github.com/jbats3108/ovrload/compare/v1.1.0...v1.2.0) (2026-12-16)
 
 
