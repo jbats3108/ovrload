@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.2](https://github.com/jbats3108/ovrload/compare/v1.2.1...v1.2.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **ci:** upgrade league/commonmark ([b473dcc](https://github.com/jbats3108/ovrload/commit/b473dcc24e9b9a2d3571983188a94ec535fa810d))
+
 ## [1.2.1](https://github.com/jbats3108/ovrload/compare/v1.2.0...v1.2.1) (2026-12-17)
 
 
