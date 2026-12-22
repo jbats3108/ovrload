@@ -1,5 +1,5 @@
 # Version updates only — every bump opens a PR that runs ci.yml; nothing auto-merges.
-# Daily per ecosystem. Minor/patch arrive grouped so one review covers a whole bump; majors stay solo.
+# Weekly per ecosystem. Minor/patch arrive grouped so one review covers a whole bump; majors stay solo.
 version: 2
 
 updates:
@@ -7,7 +7,7 @@ updates:
   - package-ecosystem: composer
     directory: "/"
     schedule:
-      interval: daily
+      interval: weekly
     open-pull-requests-limit: 10
     commit-message:
       # The prefix becomes both the commit and the pull request title, so
@@ -33,7 +33,7 @@ updates:
   - package-ecosystem: npm
     directory: "/"
     schedule:
-      interval: daily
+      interval: weekly
     open-pull-requests-limit: 10
     commit-message:
       prefix: "chore(deps)"
@@ -57,6 +57,6 @@ updates:
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
-      interval: daily
+      interval: weekly
     commit-message:
       prefix: "ci"
