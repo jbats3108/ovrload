@@ -67,3 +67,8 @@ export type PlateProfile = {
     bars: PlateBar[];
     plates: PlateRow[];
 };
+
+/** Ascending grams of every dumbbell the user can reach at this gym. */
+export type DumbbellInventory = {
+    weights_g: number[];
+};

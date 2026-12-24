@@ -4,8 +4,9 @@ import InputError from '@/components/InputError.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { gramsToKg } from '@/lib/plateCalculator';
+import DumbbellRackSection from '@/settings/components/DumbbellRackSection.vue';
 import ExerciseProfilesSection from '@/settings/components/ExerciseProfilesSection.vue';
-import type { ExerciseProfilePage, PlateProfile, WarmUpDefaultsScope, WarmUpStep } from '@/settings/types';
+import type { DumbbellInventory, ExerciseProfilePage, PlateProfile, WarmUpDefaultsScope, WarmUpStep } from '@/settings/types';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { tutorial } from '@/routes';
@@ -22,6 +23,7 @@ const props = defineProps<{
     progressive_mid_block_default: 'ask' | 'auto';
     deload_every_n_default: number;
     plate_profile: PlateProfile;
+    dumbbell_inventory: DumbbellInventory;
     exercise_profiles: ExerciseProfilePage;
 }>();
 
@@ -296,6 +298,8 @@ const savePlates = () => {
                         </button>
                     </form>
                 </section>
+
+                <DumbbellRackSection :inventory="dumbbell_inventory" />
             </div>
         </SettingsLayout>
     </AppLayout>

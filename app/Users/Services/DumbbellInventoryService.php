@@ -38,12 +38,10 @@ class DumbbellInventoryService
             User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
 
             $inventory = $user->dumbbellInventory()->first();
-            if ($inventory === null) {
-                $inventory = DumbbellInventory::create([
-                    'user_id' => $user->id,
-                    'name' => DumbbellInventory::DEFAULT_NAME,
-                ]);
-            }
+            $inventory ??= DumbbellInventory::create([
+                'user_id' => $user->id,
+                'name' => DumbbellInventory::DEFAULT_NAME,
+            ]);
 
             $inventory->weights()->delete();
 
