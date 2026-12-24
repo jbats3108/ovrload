@@ -7,6 +7,7 @@ export type ExerciseOption = {
     name: string;
     primary_muscle_group: string;
     is_custom?: boolean;
+    equipment?: string | null;
 };
 
 export type MuscleGroupOption = {

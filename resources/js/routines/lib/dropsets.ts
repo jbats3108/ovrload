@@ -50,6 +50,21 @@ export function removeDropsetSegment(block: Block, setIndex: number, segmentInde
     recipe.segments.splice(segmentIndex, 1);
 }
 
+/** Server-side ceiling on dropset segments (`SyncDropsetData`). */
+export const MAX_DROPSET_SEGMENTS = 20;
+
+function writeSegments(block: Block, setIndex: number, segments: DropsetSegment[]): void {
+    if (segments.length < 2) {
+        return;
+    }
+    const existing = dropsetForIndex(block, setIndex);
+    if (existing) {
+        existing.segments = segments;
+    } else {
+        block.working.dropsets.push({ set_index: setIndex, segments });
+    }
+}
+
 export function applyRunTheRack(block: Block, setIndex: number, rack: { start: number; end: number; step: number }): void {
     const start = Number(rack.start);
     const end = Number(rack.end);
@@ -61,15 +76,20 @@ export function applyRunTheRack(block: Block, setIndex: number, rack: { start: n
     for (let w = start; w >= end - 0.0001; w -= step) {
         segments.push({ weight_kg: Math.round(w * 1000) / 1000 });
     }
-    if (segments.length < 2) {
-        return;
-    }
-    const existing = dropsetForIndex(block, setIndex);
-    if (existing) {
-        existing.segments = segments;
-    } else {
-        block.working.dropsets.push({ set_index: setIndex, segments });
-    }
+    writeSegments(block, setIndex, segments.slice(0, MAX_DROPSET_SEGMENTS));
+}
+
+/**
+ * Fills a dropset from the saved rack instead of a typed start/end/step.
+ * Expects descending grams (heaviest first); keeps at most {@see MAX_DROPSET_SEGMENTS}.
+ */
+export function applyRunTheRackFromRack(block: Block, setIndex: number, weightsG: number[]): void {
+    const segments = weightsG
+        .filter((weightG) => Number.isFinite(weightG) && weightG > 0)
+        .slice(0, MAX_DROPSET_SEGMENTS)
+        .map((weightG) => ({ weight_kg: Math.round(weightG) / 1000 }));
+
+    writeSegments(block, setIndex, segments);
 }
 
 export function trimDropsetsToSetCount(block: Block): void {

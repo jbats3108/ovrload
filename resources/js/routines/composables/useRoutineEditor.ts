@@ -15,9 +15,11 @@ import {
 import {
     addDropsetSegment,
     applyRunTheRack,
+    applyRunTheRackFromRack,
     dropsetForIndex,
     dropsetSummary,
     isDropsetSlot,
+    MAX_DROPSET_SEGMENTS,
     removeDropsetSegment,
     setSlotKind,
     trimDropsetsToSetCount,
@@ -50,7 +52,7 @@ import { optionalRepsPlaceholder } from '@/routines/lib/optionalReps';
 import { deleteRoutine as deleteRoutineMutation, duplicateRoutine as duplicateRoutineMutation } from '@/routines/lib/routineMutations';
 import { addWarmUpStep, clearWarmUp, removeWarmUpStep, sanitizeWarmUpStepsForSave, setWarmUpText, warmUpText } from '@/routines/lib/warmUp';
 import type { Block, BlockExercise, EquipmentOption, ExerciseOption, MuscleGroupOption, RoutinePayload, WarmUpStep } from '@/routines/types';
-import type { ExerciseProfileOption, WarmUpDefaultsScope } from '@/settings/types';
+import type { DumbbellInventory, ExerciseProfileOption, WarmUpDefaultsScope } from '@/settings/types';
 import { confirmDialog } from '@/shared/lib/confirmDialog';
 import { useForm } from '@inertiajs/vue3';
 import { computed, inject, ref, watch, type InjectionKey } from 'vue';
@@ -66,6 +68,7 @@ export type EditRoutineProps = {
     exercise_profiles?: ExerciseProfileOption[];
     muscle_groups?: MuscleGroupOption[];
     equipment_options?: EquipmentOption[];
+    dumbbell_inventory?: DumbbellInventory;
 };
 
 export type RoutineEditor = ReturnType<typeof createRoutineEditor>;
@@ -535,6 +538,36 @@ export function createRoutineEditor(props: EditRoutineProps) {
         });
     };
 
+    const rackWeightsG = computed(() => props.dumbbell_inventory?.weights_g ?? []);
+
+    const equipmentForExercise = (exerciseId: number | null | undefined): string | null =>
+        exerciseId == null ? null : (catalog.value.find((exercise) => exercise.id === exerciseId)?.equipment ?? null);
+
+    /**
+     * Rack weights inside the current Start/End bounds, heaviest first, capped at the
+     * segment limit the server accepts. Empty unless the block's lift is a dumbbell.
+     */
+    const rackFillFor = (block: Block): { weightsG: number[]; truncated: boolean } => {
+        const usesDumbbells = block.exercises.some((exercise) => equipmentForExercise(exercise.exercise_id) === 'dumbbell');
+
+        if (!usesDumbbells || rackWeightsG.value.length === 0) {
+            return { weightsG: [], truncated: false };
+        }
+
+        const lowG = Math.round(Math.min(rackStart.value, rackEnd.value) * 1000);
+        const highG = Math.round(Math.max(rackStart.value, rackEnd.value) * 1000);
+        const inRange = rackWeightsG.value.filter((weightG) => weightG >= lowG && weightG <= highG).sort((a, b) => b - a);
+
+        return {
+            weightsG: inRange.slice(0, MAX_DROPSET_SEGMENTS),
+            truncated: inRange.length > MAX_DROPSET_SEGMENTS,
+        };
+    };
+
+    const onFillDropsetFromRack = (block: Block, setIndex: number) => {
+        applyRunTheRackFromRack(block, setIndex, rackFillFor(block).weightsG);
+    };
+
     watch(
         () => form.blocks.map((b) => b.working.set_count),
         () => {
@@ -717,6 +750,8 @@ export function createRoutineEditor(props: EditRoutineProps) {
         rackEnd,
         rackStep,
         applyRunTheRack: onApplyRunTheRack,
+        rackFillFor,
+        applyDropsetRackFill: onFillDropsetFromRack,
         save,
         duplicateRoutine,
         deleteRoutine,

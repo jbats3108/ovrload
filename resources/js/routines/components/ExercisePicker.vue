@@ -147,6 +147,7 @@ const submitCreate = () => {
                     name: created.name,
                     primary_muscle_group: created.primary_muscle_group,
                     is_custom: true,
+                    equipment: created.equipment ?? null,
                 });
                 pick(created.id);
             },

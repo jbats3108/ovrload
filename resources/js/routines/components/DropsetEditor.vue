@@ -11,8 +11,21 @@ const { block, variant = 'desktop' } = defineProps<{
 
 const d = computed(() => dropsetEditorDensity[variant]);
 
-const { isDropsetSlot, setSlotKind, dropsetForIndex, removeDropsetSegment, addDropsetSegment, rackStart, rackEnd, rackStep, applyRunTheRack } =
-    useRoutineEditor();
+const {
+    isDropsetSlot,
+    setSlotKind,
+    dropsetForIndex,
+    removeDropsetSegment,
+    addDropsetSegment,
+    rackStart,
+    rackEnd,
+    rackStep,
+    applyRunTheRack,
+    rackFillFor,
+    applyDropsetRackFill,
+} = useRoutineEditor();
+
+const rackFill = computed(() => rackFillFor(block));
 </script>
 
 <template>
@@ -56,14 +69,26 @@ const { isDropsetSlot, setSlotKind, dropsetForIndex, removeDropsetSegment, addDr
                         End
                         <input v-model.number="rackEnd" type="number" step="0.01" min="0" inputmode="decimal" :class="d.rackInput" />
                     </label>
-                    <label :class="d.rackLabel">
+                    <label v-if="!rackFill.weightsG.length" :class="d.rackLabel">
                         Step
                         <input v-model.number="rackStep" type="number" step="0.5" min="0.5" :class="d.rackInput" />
                     </label>
-                    <button type="button" :class="d.rackFillButton" @click="applyRunTheRack(block, setIndex - 1)">
+                    <button
+                        v-if="rackFill.weightsG.length"
+                        type="button"
+                        :class="d.rackFillButton"
+                        @click="applyDropsetRackFill(block, setIndex - 1)"
+                    >
+                        Fill from rack ({{ rackFill.weightsG.length }})
+                    </button>
+                    <button v-else type="button" :class="d.rackFillButton" @click="applyRunTheRack(block, setIndex - 1)">
                         {{ d.rackFillLabel }}
                     </button>
                 </div>
+                <p v-if="rackFill.weightsG.length" class="mt-1 text-xs text-muted-foreground">
+                    Uses your saved dumbbells between Start and End.
+                    <span v-if="rackFill.truncated" class="text-destructive">Keeping the heaviest 20.</span>
+                </p>
             </div>
         </template>
     </div>
