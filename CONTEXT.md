@@ -154,3 +154,7 @@ _Avoid_: Defer, come back later (as a noun), skip for now
 **Plate Profile**:
 A user’s bar-loading setup: bar presets, plate denominations with counts, and colour coding. Used by the plate calculator; if a target isn’t loadable, offer the nearest loadable weight.
 _Avoid_: Gym inventory, plate set
+
+**Dumbbell Rack**:
+A user’s saved dumbbell weights at one gym, stored as a flat ascending list in grams. Entered as ranges in Preferences but never stored as ranges; individual weights can be removed. Feeds run-the-rack and the Play dumbbell guide, and only ever warns about a weight that is not on it.
+_Avoid_: Dumbbell inventory (in UI copy), dumbbell set, rack profile

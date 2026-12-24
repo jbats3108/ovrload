@@ -11,8 +11,25 @@ const { block, variant = 'desktop' } = defineProps<{
 
 const d = computed(() => dropsetEditorDensity[variant]);
 
-const { isDropsetSlot, setSlotKind, dropsetForIndex, removeDropsetSegment, addDropsetSegment, rackStart, rackEnd, rackStep, applyRunTheRack } =
-    useRoutineEditor();
+const {
+    isDropsetSlot,
+    setSlotKind,
+    dropsetForIndex,
+    removeDropsetSegment,
+    addDropsetSegment,
+    rackStart,
+    rackEnd,
+    rackStep,
+    applyRunTheRack,
+    rackFillFor,
+    applyDropsetRackFill,
+    offRackDropsetWeights,
+    snapDropsetToRack,
+    blockUsesDumbbells,
+} = useRoutineEditor();
+
+const rackFill = computed(() => rackFillFor(block));
+const offRackSegments = (index: number): number[] => (blockUsesDumbbells(block) ? offRackDropsetWeights(block, index) : []);
 </script>
 
 <template>
@@ -20,6 +37,7 @@ const { isDropsetSlot, setSlotKind, dropsetForIndex, removeDropsetSegment, addDr
         <div class="mb-2 flex items-center justify-between gap-2">
             <span :class="d.setLabel">Set {{ setIndex }}</span>
             <select
+                data-testid="dropset-kind"
                 :class="d.select"
                 :value="isDropsetSlot(block, setIndex - 1) ? 'dropset' : 'single'"
                 @change="setSlotKind(block, setIndex - 1, ($event.target as HTMLSelectElement).value as 'single' | 'dropset')"
@@ -45,6 +63,12 @@ const { isDropsetSlot, setSlotKind, dropsetForIndex, removeDropsetSegment, addDr
             <div :class="d.addDropContainer">
                 <button type="button" :class="d.addDropButton" @click="addDropsetSegment(block, setIndex - 1)">+ Drop</button>
             </div>
+            <p v-if="offRackSegments(setIndex - 1).length" class="mt-1 text-xs text-muted-foreground">
+                {{ offRackSegments(setIndex - 1).length }} segment{{ offRackSegments(setIndex - 1).length === 1 ? '' : 's' }} not on your rack.
+                <button type="button" class="text-primary underline-offset-2 hover:underline" @click="snapDropsetToRack(block, setIndex - 1)">
+                    Snap to rack
+                </button>
+            </p>
             <div class="mt-3 border-t border-border pt-2">
                 <p class="mb-1 text-xs text-muted-foreground">Run the rack</p>
                 <div :class="d.rackControls">
@@ -56,14 +80,26 @@ const { isDropsetSlot, setSlotKind, dropsetForIndex, removeDropsetSegment, addDr
                         End
                         <input v-model.number="rackEnd" type="number" step="0.01" min="0" inputmode="decimal" :class="d.rackInput" />
                     </label>
-                    <label :class="d.rackLabel">
+                    <label v-if="!rackFill.weightsG.length" :class="d.rackLabel">
                         Step
                         <input v-model.number="rackStep" type="number" step="0.5" min="0.5" :class="d.rackInput" />
                     </label>
-                    <button type="button" :class="d.rackFillButton" @click="applyRunTheRack(block, setIndex - 1)">
+                    <button
+                        v-if="rackFill.weightsG.length"
+                        type="button"
+                        :class="d.rackFillButton"
+                        @click="applyDropsetRackFill(block, setIndex - 1)"
+                    >
+                        Fill from rack ({{ rackFill.weightsG.length }})
+                    </button>
+                    <button v-else type="button" :class="d.rackFillButton" @click="applyRunTheRack(block, setIndex - 1)">
                         {{ d.rackFillLabel }}
                     </button>
                 </div>
+                <p v-if="rackFill.weightsG.length" class="mt-1 text-xs text-muted-foreground">
+                    Uses your saved dumbbells between Start and End.
+                    <span v-if="rackFill.truncated" class="text-destructive">Keeping the heaviest 20.</span>
+                </p>
             </div>
         </template>
     </div>

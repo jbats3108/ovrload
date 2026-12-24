@@ -2,6 +2,8 @@ type InertiaMocks = {
     inertiaFormPut: ReturnType<typeof import('vitest').vi.fn>;
     inertiaFormPost: ReturnType<typeof import('vitest').vi.fn>;
     lastTransformed: unknown;
+    /** The most recently created `useForm` / `useHttp` state, for busy and saved-state assertions. */
+    lastForm: Record<string, unknown> | null;
     clearLastTransformed: () => void;
     pageProps: {
         flash: { success: string | null; error: string | null };

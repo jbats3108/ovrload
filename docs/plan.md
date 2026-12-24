@@ -22,9 +22,8 @@ Single triage list — reprioritize across buckets as needed. **Features (FAQ)**
 
 Open items only — `/beta-tester-faqs` is the record for what already shipped.
 
-1. **Gym dumbbell / rack inventory** — full rack range for run-the-rack / planning — deprioritized (low demand)
-2. **Viewable Progression Data** — charts/tables/export; large feature, own grill later — deprioritized (low demand)
-3. **Dropsets on supersets** — multi-segment dropsets inside a two-exercise superset round — deprioritized (low demand)
+1. **Viewable Progression Data** — charts/tables/export; large feature, own grill later — deprioritized (low demand)
+2. **Dropsets on supersets** — multi-segment dropsets inside a two-exercise superset round — deprioritized (low demand)
 
 ### Parked (internal — not on public FAQ)
 

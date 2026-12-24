@@ -12,6 +12,7 @@ use App\Routines\Models\Routine;
 use App\Shared\Http\Controllers\Controller;
 use App\Users\Enums\WarmUpDefaultsScope;
 use App\Users\Models\User;
+use App\Users\Services\DumbbellInventoryService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Inertia\Inertia;
@@ -20,8 +21,12 @@ use Spatie\LaravelData\DataCollection;
 
 class EditRoutineController extends Controller
 {
-    public function __invoke(Request $request, Routine $routine, ExerciseProfileService $exerciseProfiles): Response
-    {
+    public function __invoke(
+        Request $request,
+        Routine $routine,
+        ExerciseProfileService $exerciseProfiles,
+        DumbbellInventoryService $dumbbellInventories,
+    ): Response {
         /** @var User $user */
         $user = $request->user();
 
@@ -62,6 +67,7 @@ class EditRoutineController extends Controller
             'muscle_groups' => $muscleGroups,
             'equipment_options' => $equipmentOptions,
             'exercise_profiles' => $exerciseProfiles->optionsForRoutineEditor($user, $routine),
+            'dumbbell_inventory' => $dumbbellInventories->payloadFor($user),
         ]);
     }
 }

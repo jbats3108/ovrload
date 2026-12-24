@@ -1,8 +1,10 @@
 import { gramsToKg, type PlateLoadResult } from '@/lib/plateCalculator';
 import { dashboard as dashboardRoute } from '@/routes';
 import type { EquipmentOption, ExerciseOption, MuscleGroupOption } from '@/routines/types';
+import type { DumbbellInventory } from '@/settings/types';
 import { confirmDialog } from '@/shared/lib/confirmDialog';
 import { hapticConfirm, hapticTap } from '@/shared/lib/haptics';
+import { dumbbellGuideFor, offRackSegmentsFor, type DumbbellGuide } from '@/workouts/lib/dumbbells';
 import { findFirstIncompleteFocus, flattenPlayerSets, setupKey, type FlatSetEntry } from '@/workouts/lib/focus';
 import { formatRestSeconds, groupLabel, setupHintText, workoutProgressLabel } from '@/workouts/lib/labels';
 import { bumpedWeightKg, qualifiesForMidBlockBump, workingSetPrefillKg, type MidBlockBumpOffer } from '@/workouts/lib/midBlockBump';
@@ -52,6 +54,7 @@ import { computed, inject, onBeforeUnmount, onMounted, ref, watch, type Injectio
 export type PlayWorkoutProps = {
     workout: WorkoutPayload;
     plate_profile: PlateProfile;
+    dumbbell_inventory?: DumbbellInventory;
     exercises?: ExerciseOption[];
     muscle_groups?: MuscleGroupOption[];
     equipment_options?: EquipmentOption[];
@@ -1125,6 +1128,8 @@ export function createWorkoutPlayer(props: PlayWorkoutProps) {
         isDropset: boolean;
         plateLoad: PlateLoadResult | null;
         formatPlateStack: string | null;
+        dumbbellGuide: DumbbellGuide | null;
+        offRackSegments: number[];
     };
 
     const setupStepEntries = (): FlatSetEntry[] => {
@@ -1171,6 +1176,7 @@ export function createWorkoutPlayer(props: PlayWorkoutProps) {
             }
 
             const plateLoad = stepEntry.set.is_dropset ? null : plateLoadForEntry(stepEntry, weightKg);
+            const segmentWeightsKg = stepEntry.set.is_dropset ? stepEntry.set.segments.map((segment) => segment.weight_kg) : [];
 
             return {
                 setId: stepEntry.set.id,
@@ -1186,6 +1192,8 @@ export function createWorkoutPlayer(props: PlayWorkoutProps) {
                 isDropset: preview.isDropset,
                 plateLoad,
                 formatPlateStack: plateLoad ? formatPlateStackLabel(plateLoad, props.workout.weight_unit) : null,
+                dumbbellGuide: dumbbellGuideFor(rackWeightsG.value, stepEntry.set.equipment, weightKg),
+                offRackSegments: offRackSegmentsFor(rackWeightsG.value, stepEntry.set.equipment, segmentWeightsKg),
             };
         });
     });
@@ -1656,6 +1664,39 @@ export function createWorkoutPlayer(props: PlayWorkoutProps) {
         return formatPlateStackLabel(load, props.workout.weight_unit);
     });
 
+    const rackWeightsG = computed(() => props.dumbbell_inventory?.weights_g ?? []);
+
+    const currentEquipment = computed(() => current.value?.set.equipment ?? null);
+
+    /** Stage weight guidance for the current dumbbell set. */
+    const stageDumbbellGuide = computed(() => dumbbellGuideFor(rackWeightsG.value, currentEquipment.value, stageWeightKg.value));
+
+    /** Log-sheet guidance for the weight the user is about to log. */
+    const logDumbbellGuide = computed(() => dumbbellGuideFor(rackWeightsG.value, currentEquipment.value, setForm.weight_kg));
+
+    const currentSegmentWeightsKg = computed(() => draftSegments.value.map((segment) => segment.weight_kg));
+
+    const stageOffRackSegments = computed(() => offRackSegmentsFor(rackWeightsG.value, currentEquipment.value, currentSegmentWeightsKg.value));
+
+    const applyStageNearestDumbbell = () => {
+        const nearest = stageDumbbellGuide.value?.nearestKg;
+        if (nearest == null) {
+            return;
+        }
+
+        stageWeightOverrideKg.value = nearest;
+        setForm.weight_kg = nearest;
+    };
+
+    const applyLogNearestDumbbell = () => {
+        const nearest = logDumbbellGuide.value?.nearestKg;
+        if (nearest == null) {
+            return;
+        }
+
+        setForm.weight_kg = nearest;
+    };
+
     return {
         workout: computed(() => props.workout),
         plateProfile: computed(() => props.plate_profile),
@@ -1713,6 +1754,11 @@ export function createWorkoutPlayer(props: PlayWorkoutProps) {
         stageDropsetWeights,
         formatPlateStack,
         stageFormatPlateStack,
+        stageDumbbellGuide,
+        logDumbbellGuide,
+        stageOffRackSegments,
+        applyStageNearestDumbbell,
+        applyLogNearestDumbbell,
         groupLabel,
         gramsToKg,
         canQuickConfirm,

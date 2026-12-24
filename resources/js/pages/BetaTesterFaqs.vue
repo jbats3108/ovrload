@@ -51,7 +51,8 @@ const backlogItems = [
     {
         title: 'Gym dumbbell / rack inventory',
         description:
-            "Let users store all the dumbbell weights at their gym — from smallest to largest — to help with 'run-the-rack' dropsets and planning your routines.",
+            "Save every dumbbell weight at your gym — from smallest to largest — by entering a few ranges (e.g. 5–50 in 2.5 kg steps, plus 1 kg steps up to 10), then removing any you don't actually have. Run-the-rack in the editor fills dropsets from that list, weights off the rack get a nearest-weight hint, and Play shows the closest dumbbell with a one-tap Use nearest.",
+        recentlyAdded: true,
     },
     {
         title: 'Viewable Progression Data',

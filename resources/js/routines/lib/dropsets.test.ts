@@ -1,9 +1,11 @@
 import {
     addDropsetSegment,
     applyRunTheRack,
+    applyRunTheRackFromRack,
     defaultDropsetSegments,
     dropsetSummary,
     isDropsetSlot,
+    MAX_DROPSET_SEGMENTS,
     removeDropsetSegment,
     setSlotKind,
     trimDropsetsToSetCount,
@@ -108,5 +110,42 @@ describe('dropsets', () => {
         const b = block();
         applyRunTheRack(b, 0, { start: 10, end: 20, step: 2.5 });
         expect(b.working.dropsets).toHaveLength(0);
+    });
+
+    it('fills a dropset from saved rack weights, heaviest first', () => {
+        const b = block();
+        applyRunTheRackFromRack(b, 0, [30_000, 25_000, 20_000]);
+        expect(b.working.dropsets[0]?.segments.map((s) => s.weight_kg)).toEqual([30, 25, 20]);
+    });
+
+    it('replaces existing segments when filling from the rack', () => {
+        const b = block();
+        setSlotKind(b, 0, 'dropset');
+        applyRunTheRackFromRack(b, 0, [40_000, 30_000]);
+        expect(b.working.dropsets[0]?.segments.map((s) => s.weight_kg)).toEqual([40, 30]);
+        expect(b.working.dropsets).toHaveLength(1);
+    });
+
+    it('needs at least two rack weights', () => {
+        const b = block();
+        applyRunTheRackFromRack(b, 0, [25_000]);
+        applyRunTheRackFromRack(b, 0, []);
+        applyRunTheRackFromRack(b, 0, [0, -1000]);
+        expect(b.working.dropsets).toHaveLength(0);
+    });
+
+    it('caps both fills at the server segment limit', () => {
+        const fromRack = block();
+        applyRunTheRackFromRack(
+            fromRack,
+            0,
+            Array.from({ length: 30 }, (_, index) => 50_000 - index * 1000),
+        );
+        expect(fromRack.working.dropsets[0]?.segments).toHaveLength(MAX_DROPSET_SEGMENTS);
+        expect(fromRack.working.dropsets[0]?.segments[0]?.weight_kg).toBe(50);
+
+        const stepped = block();
+        applyRunTheRack(stepped, 0, { start: 100, end: 1, step: 1 });
+        expect(stepped.working.dropsets[0]?.segments).toHaveLength(MAX_DROPSET_SEGMENTS);
     });
 });

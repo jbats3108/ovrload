@@ -127,6 +127,13 @@ const toc = [
                     live here too; the plate guide in Play uses that inventory. Weight and reps deload factors live on each Exercise Profile, not in
                     Training defaults.
                 </p>
+                <p class="text-muted-foreground">
+                    <strong class="text-foreground">Dumbbell rack</strong> is the same idea for dumbbells. Set one or more ranges — start, end, and
+                    step, e.g. 5–50 in 2.5 — plus quick presets for the common 1 kg-then-2.5 kg layouts, then
+                    <strong class="text-foreground">Fill list from ranges</strong>. The saved list is the flat set of weights shown as chips: remove
+                    any dumbbell your gym is missing and add one-offs by hand. The rack feeds run-the-rack in the editor and the dumbbell guide in
+                    Play; it never blocks a save.
+                </p>
                 <p v-if="isSignedIn">
                     <Link :href="trainingEdit.url()" class="font-medium text-primary underline-offset-2 hover:underline">Open Preferences</Link>
                 </p>
@@ -204,6 +211,14 @@ const toc = [
                     only you see. Use the one-line <strong class="text-foreground">Exercise note</strong> beside working kg for a pin number, stack
                     label, or gym cue. Per-exercise <strong class="text-foreground">Deload Alternate</strong> stays available on every exercise
                     (separate from Customise) and is covered under Deloads below.
+                </p>
+                <p class="text-muted-foreground">
+                    On a dumbbell lift with a saved rack, <strong class="text-foreground">Run the rack</strong> offers
+                    <strong class="text-foreground">Fill from rack</strong>: it uses the dumbbells you actually have between Start and End, heaviest
+                    first, instead of stepping by hand (Step remains the fallback, and a long range keeps the heaviest 20 segments). Type a weight the
+                    rack does not have and a hint names the nearest one — <strong class="text-foreground">Use nearest</strong> is there if you want
+                    it, but nothing is rewritten or blocked. The same hint appears on deload weights and on dropset segments, with
+                    <strong class="text-foreground">Snap to rack</strong> when a slot has drifted.
                 </p>
                 <p class="text-muted-foreground">
                     <strong class="text-foreground">Setup</strong> is a pause so you can load the bar or walk to a machine. You can put setup before
@@ -333,6 +348,12 @@ const toc = [
                     <strong class="text-foreground">Bump @</strong> (your Target reps). Hitting Target at working weight is what unlocks a bump — not
                     the Floor.
                 </p>
+                <p class="text-muted-foreground">
+                    With a saved rack, dumbbell lifts use the <strong class="text-foreground">Dumbbells</strong> card instead of the plate guide. It
+                    shows the weight for the set, the nearest weight on your rack, and — for a dropset — any segment your rack does not have.
+                    <strong class="text-foreground">Use nearest</strong> swaps the number in for you; logging a weight that is not on the rack is
+                    still allowed.
+                </p>
                 <TutorialShot
                     name="play"
                     alt="Play screen with Add exercise to session in the header under Finish, Abandon, and Leave"
@@ -460,6 +481,13 @@ const toc = [
                         <p class="mt-1">
                             For barbell and EZ-bar lifts, Play shows the nearest loadable stack from your Preferences plate profile — on Setup and on
                             each set, so you can load before the clock starts.
+                        </p>
+                    </li>
+                    <li>
+                        <p class="font-medium text-foreground">Dumbbell rack</p>
+                        <p class="mt-1">
+                            Save your gym's dumbbells once (built from ranges, trimmed weight by weight). Run-the-rack fills dropsets from that list,
+                            off-rack weights get a nearest-weight hint, and Play shows the closest dumbbell with a one-tap Use nearest.
                         </p>
                     </li>
                     <li>

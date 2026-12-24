@@ -6,6 +6,7 @@ use App\ExerciseProfiles\Enums\ExerciseProfileKind;
 use App\Exercises\Models\Exercise;
 use App\Routines\Models\Routine;
 use App\Users\Models\User;
+use App\Users\Services\DumbbellInventoryService;
 use App\Users\Services\PlateProfileService;
 use App\Workouts\Models\Workout;
 
@@ -13,6 +14,7 @@ class UserDataExporter
 {
     public function __construct(
         private readonly PlateProfileService $plateProfiles,
+        private readonly DumbbellInventoryService $dumbbellInventories,
     ) {}
 
     /**
@@ -20,6 +22,7 @@ class UserDataExporter
      *     exported_at: string,
      *     profile: array<string, mixed>,
      *     plate_profile: array<string, mixed>,
+     *     dumbbell_inventory: array<string, mixed>,
      *     exercise_profiles: list<array<string, mixed>>,
      *     custom_exercises: list<array<string, mixed>>,
      *     routines: list<array<string, mixed>>,
@@ -32,6 +35,7 @@ class UserDataExporter
             'exported_at' => now()->toIso8601String(),
             'profile' => $this->profile($user),
             'plate_profile' => $this->plateProfiles->profilePayloadFor($user),
+            'dumbbell_inventory' => $this->dumbbellInventories->payloadFor($user),
             'exercise_profiles' => $this->exerciseProfiles($user),
             'custom_exercises' => $this->customExercises($user),
             'routines' => $this->routines($user),

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import NumberStepper from '@/components/NumberStepper.vue';
+import DumbbellGuideCard from '@/workouts/components/DumbbellGuideCard.vue';
 import LogSetSheet from '@/workouts/components/LogSetSheet.vue';
 import PlateGuideCard from '@/workouts/components/PlateGuideCard.vue';
 import { useWorkoutPlayer } from '@/workouts/composables/useWorkoutPlayer';
@@ -44,6 +45,11 @@ const {
     stageFormatPlateStack,
     plateLoad,
     stagePlateLoad,
+    stageDumbbellGuide,
+    logDumbbellGuide,
+    stageOffRackSegments,
+    applyStageNearestDumbbell,
+    applyLogNearestDumbbell,
     workout,
     current,
     currentExercise,
@@ -192,6 +198,15 @@ const setLoggedReps = (value: number | null): void => {
                     :plate-profile="plateProfile"
                     @change-plate="changeStagePlate"
                     @apply-nearest="applyStageNearestLoad"
+                />
+
+                <DumbbellGuideCard
+                    v-if="stageDumbbellGuide"
+                    class="w-full"
+                    :guide="stageDumbbellGuide"
+                    :off-rack-segments="stageOffRackSegments"
+                    :weight-unit="workout.weight_unit"
+                    @apply-nearest="applyStageNearestDumbbell"
                 />
 
                 <div class="space-y-2">
@@ -448,6 +463,12 @@ const setLoggedReps = (value: number | null): void => {
                                 :plate-profile="plateProfile"
                                 @change-plate="changeLogPlate"
                                 @apply-nearest="applyNearestLoad"
+                            />
+                            <DumbbellGuideCard
+                                v-if="logDumbbellGuide"
+                                :guide="logDumbbellGuide"
+                                :weight-unit="workout.weight_unit"
+                                @apply-nearest="applyLogNearestDumbbell"
                             />
                             <div class="flex gap-3">
                                 <label class="flex min-w-0 flex-1 flex-col gap-1 text-sm text-muted-foreground">

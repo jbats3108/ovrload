@@ -33,6 +33,7 @@ final class ExercisePickerOptions
                 name: $exercise->getName(),
                 primaryMuscleGroup: $exercise->primaryMuscleGroup->getName(),
                 isCustom: $exercise->isCustom(),
+                equipment: $exercise->equipment?->value,
             ))
             ->values()
             ->all());

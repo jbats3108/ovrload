@@ -15,6 +15,7 @@ class CustomExerciseCreatedData extends Data
         public readonly string $name,
         public readonly string $primaryMuscleGroup,
         public readonly bool $isCustom = true,
+        public readonly ?string $equipment = null,
     ) {}
 
     public static function fromExercise(Exercise $exercise): self
@@ -26,6 +27,7 @@ class CustomExerciseCreatedData extends Data
             name: $exercise->getName(),
             primaryMuscleGroup: $exercise->primaryMuscleGroup->getName(),
             isCustom: true,
+            equipment: $exercise->equipment?->value,
         );
     }
 }

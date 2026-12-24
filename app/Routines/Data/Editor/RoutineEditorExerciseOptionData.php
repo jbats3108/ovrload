@@ -14,5 +14,6 @@ class RoutineEditorExerciseOptionData extends Data
         public readonly string $name,
         public readonly string $primaryMuscleGroup,
         public readonly bool $isCustom = false,
+        public readonly ?string $equipment = null,
     ) {}
 }

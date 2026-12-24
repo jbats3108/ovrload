@@ -1,7 +1,9 @@
 import { createRoutineEditor } from '@/routines/composables/useRoutineEditor';
+import { emptyExercise } from '@/routines/lib/blocks';
+import { MAX_DROPSET_SEGMENTS } from '@/routines/lib/dropsets';
 import type { ExerciseProfileOption } from '@/settings/types';
 import * as confirmDialog from '@/shared/lib/confirmDialog';
-import { exerciseOption, routinePayload } from '@/test/factories';
+import { block, exerciseOption, routinePayload } from '@/test/factories';
 import { inertiaMocks } from '@/test/inertiaMocks';
 import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -730,5 +732,71 @@ describe('createRoutineEditor', () => {
         expect(payload.blocks[0].exercises[0].prescription_mode).toBe('duration');
         expect(payload.blocks[0].exercises[0].prescribed_duration_seconds).toBe(45);
         expect(payload.blocks[0].exercises[0].prescribed_reps).toBeNull();
+    });
+});
+
+describe('dumbbell rack fills', () => {
+    function mountRackEditor(overrides: Record<string, unknown> = {}) {
+        let editor!: ReturnType<typeof createRoutineEditor>;
+        const Wrapper = defineComponent({
+            setup() {
+                editor = createRoutineEditor({
+                    routine: routinePayload({ blocks: [block({ exercises: [emptyExercise(1)] })] }),
+                    exercises: [exerciseOption({ id: 1, name: 'Dumbbell Curl', equipment: 'dumbbell' })],
+                    weight_unit: 'kg',
+                    warm_up_defaults: [],
+                    warm_up_defaults_scope: 'all_blocks',
+                    dumbbell_inventory: { weights_g: [10_000, 12_500, 15_000, 20_000, 30_000] },
+                    ...overrides,
+                });
+                return () => h('div');
+            },
+        });
+        mount(Wrapper);
+        return editor;
+    }
+
+    it('fills the dropset from rack weights inside the Start/End bounds', () => {
+        const editor = mountRackEditor();
+        editor.rackStart.value = 15;
+        editor.rackEnd.value = 10;
+
+        editor.applyDropsetRackFill(editor.form.blocks[0], 0);
+
+        expect(editor.form.blocks[0].working.dropsets[0]?.segments.map((segment) => segment.weight_kg)).toEqual([15, 12.5, 10]);
+    });
+
+    it('leaves non-dumbbell lifts to the stepped run-the-rack', () => {
+        const editor = mountRackEditor({ exercises: [exerciseOption({ id: 1, equipment: 'barbell' })] });
+
+        expect(editor.rackFillFor(editor.form.blocks[0]).weightsG).toEqual([]);
+
+        editor.applyDropsetRackFill(editor.form.blocks[0], 0);
+
+        expect(editor.form.blocks[0].working.dropsets).toHaveLength(0);
+    });
+
+    it('does nothing without a saved rack', () => {
+        const editor = mountRackEditor({ dumbbell_inventory: { weights_g: [] } });
+
+        expect(editor.rackFillFor(editor.form.blocks[0]).truncated).toBe(false);
+
+        editor.applyDropsetRackFill(editor.form.blocks[0], 0);
+
+        expect(editor.form.blocks[0].working.dropsets).toHaveLength(0);
+    });
+
+    it('keeps the heaviest weights and flags truncation', () => {
+        const editor = mountRackEditor({
+            dumbbell_inventory: { weights_g: Array.from({ length: 25 }, (_, index) => 50_000 - index * 1000) },
+        });
+        editor.rackStart.value = 50;
+        editor.rackEnd.value = 1;
+
+        const fill = editor.rackFillFor(editor.form.blocks[0]);
+
+        expect(fill.weightsG).toHaveLength(MAX_DROPSET_SEGMENTS);
+        expect(fill.weightsG[0]).toBe(50_000);
+        expect(fill.truncated).toBe(true);
     });
 });

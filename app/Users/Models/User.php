@@ -177,4 +177,10 @@ class User extends Authenticatable
     {
         return $this->hasOne(PlateProfile::class);
     }
+
+    /** @return HasOne<DumbbellInventory, $this> */
+    public function dumbbellInventory(): HasOne
+    {
+        return $this->hasOne(DumbbellInventory::class);
+    }
 }
