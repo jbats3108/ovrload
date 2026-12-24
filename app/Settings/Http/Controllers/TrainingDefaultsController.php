@@ -11,6 +11,7 @@ use App\Users\Enums\ProgressionStyle;
 use App\Users\Enums\ProgressiveMidBlock;
 use App\Users\Enums\WarmUpDefaultsScope;
 use App\Users\Models\User;
+use App\Users\Services\DumbbellInventoryService;
 use App\Users\Services\PlateProfileService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,8 +21,12 @@ use Spatie\LaravelData\DataCollection;
 
 class TrainingDefaultsController extends Controller
 {
-    public function edit(Request $request, PlateProfileService $profiles, ExerciseProfileService $exerciseProfiles): Response
-    {
+    public function edit(
+        Request $request,
+        PlateProfileService $profiles,
+        ExerciseProfileService $exerciseProfiles,
+        DumbbellInventoryService $dumbbellInventories,
+    ): Response {
         /** @var User $user */
         $user = $request->user();
 
@@ -35,6 +40,7 @@ class TrainingDefaultsController extends Controller
             'progressive_mid_block_default' => ($user->progressive_mid_block_default ?? ProgressiveMidBlock::Ask)->value,
             'deload_every_n_default' => (int) $user->deload_every_n_default,
             'plate_profile' => $profiles->profilePayloadFor($user),
+            'dumbbell_inventory' => $dumbbellInventories->payloadFor($user),
             'exercise_profiles' => $exerciseProfiles->pageDataFor($user)->toArray(),
         ]);
     }

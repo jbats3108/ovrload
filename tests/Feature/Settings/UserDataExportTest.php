@@ -78,6 +78,8 @@ class UserDataExportTest extends TestCase
         $this->assertArrayNotHasKey('password', $payload['profile']);
 
         $this->assertArrayHasKey('plate_profile', $payload);
+        $this->assertArrayHasKey('dumbbell_inventory', $payload);
+        $this->assertSame([], $payload['dumbbell_inventory']['weights_g']);
         $this->assertContains('Owner Profile', array_column($payload['exercise_profiles'], 'name'));
         $this->assertNotContains('Other Profile', array_column($payload['exercise_profiles'], 'name'));
         $this->assertContains($ownProfile->id, array_column($payload['exercise_profiles'], 'id'));

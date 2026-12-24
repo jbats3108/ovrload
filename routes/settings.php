@@ -12,6 +12,7 @@ use App\Settings\Http\Controllers\ExportUserDataController;
 use App\Settings\Http\Controllers\PasswordController;
 use App\Settings\Http\Controllers\ProfileController;
 use App\Settings\Http\Controllers\TrainingDefaultsController;
+use App\Settings\Http\Controllers\UpdateDumbbellInventoryController;
 use App\Settings\Http\Controllers\UpdatePlateProfileController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -36,6 +37,7 @@ Route::middleware('auth')->group(function (): void {
     Route::put('settings/training', [TrainingDefaultsController::class, 'update'])->name('training.update');
     Route::post('settings/training/reset', [TrainingDefaultsController::class, 'reset'])->name('training.reset');
     Route::put('settings/training/plates', UpdatePlateProfileController::class)->name('training.plates.update');
+    Route::put('settings/training/dumbbells', UpdateDumbbellInventoryController::class)->name('training.dumbbells.update');
 
     Route::prefix('settings/exercise-profiles')->group(function (): void {
         Route::post('/', StoreExerciseProfileController::class)
