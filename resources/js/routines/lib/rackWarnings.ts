@@ -10,11 +10,7 @@ import { nearestRackWeightKg } from '@/shared/lib/rackMath';
  * Hint for a dumbbell weight that is not on the saved rack; null when it is on
  * the rack, the rack is empty, the lift is not a dumbbell, or there is no value.
  */
-export function rackHintFor(
-    weightsG: number[],
-    weightKg: number | null | undefined,
-    equipment: string | null | undefined,
-): string | null {
+export function rackHintFor(weightsG: number[], weightKg: number | null | undefined, equipment: string | null | undefined): string | null {
     if (equipment !== 'dumbbell' || weightsG.length === 0) {
         return null;
     }

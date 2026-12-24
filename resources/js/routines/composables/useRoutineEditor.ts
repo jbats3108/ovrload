@@ -49,12 +49,12 @@ import {
 } from '@/routines/lib/exerciseProfiles';
 import { formatRest, normalizeRestSeconds } from '@/routines/lib/formatRest';
 import { optionalRepsPlaceholder } from '@/routines/lib/optionalReps';
-import { offRackWeightsKg, snapWeightsToRack } from '@/shared/lib/rackMath';
 import { deleteRoutine as deleteRoutineMutation, duplicateRoutine as duplicateRoutineMutation } from '@/routines/lib/routineMutations';
 import { addWarmUpStep, clearWarmUp, removeWarmUpStep, sanitizeWarmUpStepsForSave, setWarmUpText, warmUpText } from '@/routines/lib/warmUp';
 import type { Block, BlockExercise, EquipmentOption, ExerciseOption, MuscleGroupOption, RoutinePayload, WarmUpStep } from '@/routines/types';
 import type { DumbbellInventory, ExerciseProfileOption, WarmUpDefaultsScope } from '@/settings/types';
 import { confirmDialog } from '@/shared/lib/confirmDialog';
+import { offRackWeightsKg, snapWeightsToRack } from '@/shared/lib/rackMath';
 import { useForm } from '@inertiajs/vue3';
 import { computed, inject, ref, watch, type InjectionKey } from 'vue';
 
