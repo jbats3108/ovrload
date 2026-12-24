@@ -27,6 +27,15 @@ const ranges = ref<RackRange[]>([{ start_g: 2500, end_g: 50_000, step_g: 2500 }]
 const addWeightKg = ref<number | null>(null);
 const localError = ref<string | null>(null);
 
+const form = useForm<{ weights: { weight_g: number }[] }>({ weights: [] });
+
+/** Any edit after a save invalidates the in-place "Saved." marker. */
+const markUnsaved = () => {
+    if (form.recentlySuccessful) {
+        form.recentlySuccessful = false;
+    }
+};
+
 const preview = computed(() => expandRackRanges(ranges.value));
 const rangeErrors = computed(() => ranges.value.map((range) => rangeError(range)));
 const hasRangeError = computed(() => rangeErrors.value.some((message) => message !== null));
@@ -63,6 +72,7 @@ const fillFromRanges = () => {
     }
 
     weightsG.value = preview.value;
+    markUnsaved();
 };
 
 const addWeight = () => {
@@ -76,13 +86,13 @@ const addWeight = () => {
     localError.value = null;
     weightsG.value = [...new Set([...weightsG.value, grams])].sort((a, b) => a - b);
     addWeightKg.value = null;
+    markUnsaved();
 };
 
 const removeWeight = (grams: number) => {
     weightsG.value = weightsG.value.filter((weight) => weight !== grams);
+    markUnsaved();
 };
-
-const form = useForm<{ weights: { weight_g: number }[] }>({ weights: [] });
 
 const save = () => {
     // An empty rack omits the key: an inferred `required` rejects `[]` (ADR-0001).
@@ -200,7 +210,7 @@ const save = () => {
                         </button>
                     </div>
                     <p class="text-xs text-muted-foreground" data-testid="rack-count">
-                        {{ weightsG.length }} weight{{ weightsG.length === 1 ? '' : 's' }} saved
+                        {{ weightsG.length }} weight{{ weightsG.length === 1 ? '' : 's' }} in the list
                     </p>
                 </div>
 
@@ -227,13 +237,26 @@ const save = () => {
                 <InputError :message="form.errors.weights" />
             </div>
 
-            <button
-                type="submit"
-                class="rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"
-                :disabled="form.processing"
-            >
-                Save dumbbell rack
-            </button>
+            <div class="flex items-center gap-4">
+                <button
+                    type="submit"
+                    class="rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+                    :disabled="form.processing"
+                >
+                    {{ form.processing ? 'Saving…' : 'Save dumbbell rack' }}
+                </button>
+
+                <Transition
+                    enter-active-class="transition ease-in-out"
+                    enter-from-class="opacity-0"
+                    leave-active-class="transition ease-in-out"
+                    leave-to-class="opacity-0"
+                >
+                    <p v-show="form.recentlySuccessful" data-testid="rack-saved" class="text-sm text-muted-foreground" role="status">
+                        Dumbbell rack saved.
+                    </p>
+                </Transition>
+            </div>
         </form>
     </section>
 </template>

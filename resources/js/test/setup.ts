@@ -15,9 +15,10 @@ const inertia = vi.hoisted(() => {
         on: vi.fn(() => vi.fn()),
     };
     let lastTransformed: unknown = null;
+    let lastForm: Record<string, unknown> | null = null;
 
     function createForm(initial: object) {
-        return reactive({
+        const form = reactive({
             ...initial,
             processing: false,
             errors: {} as Record<string, string>,
@@ -41,6 +42,10 @@ const inertia = vi.hoisted(() => {
             post: inertiaFormPost,
             reset: vi.fn(),
         });
+
+        lastForm = form;
+
+        return form;
     }
 
     return {
@@ -51,6 +56,9 @@ const inertia = vi.hoisted(() => {
         createForm,
         get lastTransformed() {
             return lastTransformed;
+        },
+        get lastForm() {
+            return lastForm;
         },
         clearLastTransformed() {
             lastTransformed = null;

@@ -13,6 +13,19 @@ function visibleInput(page: Page, label: string) {
     return page.getByLabel(label, { exact: true }).filter({ visible: true }).first();
 }
 
+async function abandonOpenWorkout(page: Page): Promise<void> {
+    // One in-progress workout per user, so a leftover session disables Start.
+    if ((await page.getByRole('link', { name: 'Resume' }).count()) === 0) {
+        return;
+    }
+
+    await page.getByRole('button', { name: 'Abandon' }).first().click();
+
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: 'Abandon' }).click();
+    await expect(dialog).toBeHidden({ timeout: 15_000 });
+}
+
 async function removeEveryRackWeight(page: Page): Promise<void> {
     await page.goto('/settings/training');
 
@@ -24,7 +37,7 @@ async function removeEveryRackWeight(page: Page): Promise<void> {
     }
 
     await page.getByRole('button', { name: 'Save dumbbell rack' }).click();
-    await expect(page.getByText('Dumbbell rack saved.')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId('rack-saved')).toBeVisible({ timeout: 15_000 });
 }
 
 test.describe('dumbbell rack', () => {
@@ -46,17 +59,21 @@ test.describe('dumbbell rack', () => {
         await visibleInput(page, 'End kg').fill('20');
         await visibleInput(page, 'Step kg').fill('2.5');
         await page.getByRole('button', { name: 'Fill list from ranges' }).click();
-        await expect(page.getByTestId('rack-count')).toContainText('7 weights saved');
+        await expect(page.getByTestId('rack-count')).toContainText('7 weights in the list');
 
         // A dumbbell the gym does not actually have.
         await page.getByRole('button', { name: 'Remove 7.5 kg' }).click();
-        await expect(page.getByTestId('rack-count')).toContainText('6 weights saved');
+        await expect(page.getByTestId('rack-count')).toContainText('6 weights in the list');
+        await expect(page.getByTestId('rack-saved')).toBeHidden();
 
         await page.getByRole('button', { name: 'Save dumbbell rack' }).click();
-        await expect(page.getByText('Dumbbell rack saved.')).toBeVisible({ timeout: 15_000 });
+
+        // Confirmed where the button is, not only in the flash banner up top.
+        await expect(page.getByTestId('rack-saved')).toBeVisible({ timeout: 15_000 });
+        await expect(page.getByTestId('rack-saved')).toContainText('Dumbbell rack saved.');
 
         await page.reload();
-        await expect(page.getByTestId('rack-count')).toContainText('6 weights saved');
+        await expect(page.getByTestId('rack-count')).toContainText('6 weights in the list');
 
         // The editor fills the dropset from the rack inside Start 20 / End 10.
         await page.goto('/routines/dumbbell-accessories/edit');
@@ -73,6 +90,7 @@ test.describe('dumbbell rack', () => {
 
         // Play guides the same lift against the saved rack.
         await page.goto('/dashboard');
+        await abandonOpenWorkout(page);
         const card = page.locator('div.rounded-xl.border').filter({ has: page.getByRole('heading', { name: 'Dumbbell Accessories', level: 3 }) });
         await card.getByRole('button', { name: 'Start' }).click();
         await expect(page).toHaveURL(/\/workouts\//);
