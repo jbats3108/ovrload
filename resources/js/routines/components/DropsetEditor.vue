@@ -37,6 +37,7 @@ const offRackSegments = (index: number): number[] => (blockUsesDumbbells(block) 
         <div class="mb-2 flex items-center justify-between gap-2">
             <span :class="d.setLabel">Set {{ setIndex }}</span>
             <select
+                data-testid="dropset-kind"
                 :class="d.select"
                 :value="isDropsetSlot(block, setIndex - 1) ? 'dropset' : 'single'"
                 @change="setSlotKind(block, setIndex - 1, ($event.target as HTMLSelectElement).value as 'single' | 'dropset')"
