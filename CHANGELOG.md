@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.3.0](https://github.com/jbats3108/ovrload/compare/v1.2.2...v1.3.0) (2026-12-24)
+
+
+### Features
+
+* **routines:** fill run-the-rack from the saved dumbbell rack ([046c0d9](https://github.com/jbats3108/ovrload/commit/046c0d981862962bd4d45b7fb453717aeadca4cc))
+* **routines:** warn when a dumbbell weight is off the rack ([978dfdb](https://github.com/jbats3108/ovrload/commit/978dfdb17af21999b814fd36974c66cd24389738))
+* **settings:** add a gym dumbbell rack ([88a4804](https://github.com/jbats3108/ovrload/commit/88a48046671753a7e64f5c478a93f99cc43a3a2a))
+* **settings:** add a per-user gym dumbbell rack ([ac45d6b](https://github.com/jbats3108/ovrload/commit/ac45d6b59526ea07b6fac162c1ac401896a4c22d))
+* **settings:** build the dumbbell rack from ranges ([116d626](https://github.com/jbats3108/ovrload/commit/116d62655a69a6ff00c61264be26876cf0b63601))
+* **settings:** confirm the dumbbell rack save where you are ([33aeea4](https://github.com/jbats3108/ovrload/commit/33aeea49c5d5e7b2ef4a8db791dd339ceb57b6f2))
+* **workouts:** show the dumbbell rack guide in Play ([3f16082](https://github.com/jbats3108/ovrload/commit/3f16082a7df8a215af0b88182fa044741810ef27))
+
 ## [1.2.2](https://github.com/jbats3108/ovrload/compare/v1.2.1...v1.2.2) (2026-12-22)
 
 
