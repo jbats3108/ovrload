@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import ExercisePicker from '@/routines/components/ExercisePicker.vue';
+import RackHint from '@/routines/components/RackHint.vue';
 import { useRoutineEditor } from '@/routines/composables/useRoutineEditor';
 import { ChevronDown } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
@@ -18,7 +19,7 @@ const emit = defineEmits<{
     'update:deloadNote': [note: string | null];
 }>();
 
-const { exerciseName } = useRoutineEditor();
+const { exerciseName, rackWeightsG, equipmentForExercise } = useRoutineEditor();
 
 const expanded = ref(props.deloadExerciseId !== null);
 
@@ -107,6 +108,13 @@ const onWeightInput = (event: Event) => {
                     class="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-center text-xl font-semibold tabular-nums outline-none focus:border-primary disabled:opacity-50"
                     @input="onWeightInput"
                 />
+                <RackHint
+                    variant="mobile"
+                    :weights-g="rackWeightsG"
+                    :weight-kg="deloadWorkingWeightKg"
+                    :equipment="equipmentForExercise(deloadExerciseId)"
+                    @apply="emit('update:deloadWorkingWeightKg', $event)"
+                />
             </label>
             <label v-if="variant === 'mobile'" class="block">
                 <span class="text-xs text-muted-foreground">Deload note</span>
@@ -132,6 +140,12 @@ const onWeightInput = (event: Event) => {
                     class="w-16 rounded border border-border bg-card px-1.5 py-1 font-mono text-xs tabular-nums"
                     :disabled="deloadExerciseId === null"
                     @input="onWeightInput"
+                />
+                <RackHint
+                    :weights-g="rackWeightsG"
+                    :weight-kg="deloadWorkingWeightKg"
+                    :equipment="equipmentForExercise(deloadExerciseId)"
+                    @apply="emit('update:deloadWorkingWeightKg', $event)"
                 />
                 <input
                     :value="deloadNote ?? ''"

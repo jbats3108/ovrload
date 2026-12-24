@@ -5,6 +5,7 @@ import BlockSetupOptions from '@/routines/components/BlockSetupOptions.vue';
 import DeloadAlternateFields from '@/routines/components/DeloadAlternateFields.vue';
 import DeloadSettings from '@/routines/components/DeloadSettings.vue';
 import DropsetEditor from '@/routines/components/DropsetEditor.vue';
+import RackHint from '@/routines/components/RackHint.vue';
 import EditorDisclosure from '@/routines/components/EditorDisclosure.vue';
 import ExercisePicker from '@/routines/components/ExercisePicker.vue';
 import ExerciseProfilePicker from '@/routines/components/ExerciseProfilePicker.vue';
@@ -66,6 +67,8 @@ const {
     exerciseProfileIsOutdated,
     sharedProfileIsOutdated,
     registerProfile,
+    rackWeightsG,
+    equipmentForExercise,
     save,
     duplicateRoutine,
     deleteRoutine,
@@ -355,6 +358,13 @@ const onCustomiseSharedRecipe = (block: Block): void => {
                                     inputmode="decimal"
                                     class="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-center text-2xl font-semibold tabular-nums outline-none focus:border-primary"
                                 />
+                                <RackHint
+                                    variant="mobile"
+                                    :weights-g="rackWeightsG"
+                                    :weight-kg="ex.working_weight_kg"
+                                    :equipment="equipmentForExercise(ex.exercise_id)"
+                                    @apply="ex.working_weight_kg = $event"
+                                />
                             </label>
                             <div class="flex flex-col justify-end">
                                 <span class="mb-1 text-xs text-muted-foreground">Prescription</span>
@@ -482,6 +492,13 @@ const onCustomiseSharedRecipe = (block: Block): void => {
                                     min="0"
                                     inputmode="decimal"
                                     class="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-center text-2xl font-semibold tabular-nums outline-none focus:border-primary"
+                                />
+                                <RackHint
+                                    variant="mobile"
+                                    :weights-g="rackWeightsG"
+                                    :weight-kg="ex.working_weight_kg"
+                                    :equipment="equipmentForExercise(ex.exercise_id)"
+                                    @apply="ex.working_weight_kg = $event"
                                 />
                             </label>
                             <div v-if="!activeBlock.is_superset" class="flex flex-col justify-end">

@@ -4,6 +4,7 @@ import BlockSetupOptions from '@/routines/components/BlockSetupOptions.vue';
 import DeloadAlternateFields from '@/routines/components/DeloadAlternateFields.vue';
 import DesktopRoutineSettings from '@/routines/components/DesktopRoutineSettings.vue';
 import DropsetEditor from '@/routines/components/DropsetEditor.vue';
+import RackHint from '@/routines/components/RackHint.vue';
 import EditorDisclosure from '@/routines/components/EditorDisclosure.vue';
 import ExercisePicker from '@/routines/components/ExercisePicker.vue';
 import ExerciseProfilePicker from '@/routines/components/ExerciseProfilePicker.vue';
@@ -57,6 +58,8 @@ const {
     exerciseProfileIsOutdated,
     sharedProfileIsOutdated,
     registerProfile,
+    rackWeightsG,
+    equipmentForExercise,
 } = useRoutineEditor();
 
 const saveDialogOpen = ref(false);
@@ -186,6 +189,12 @@ const toggleDropsets = (blockIndex: number): void => {
                                     min="0"
                                     inputmode="decimal"
                                     class="h-8 w-20 rounded border border-border bg-card px-2 font-mono text-sm tabular-nums"
+                                />
+                                <RackHint
+                                    :weights-g="rackWeightsG"
+                                    :weight-kg="ex.working_weight_kg"
+                                    :equipment="equipmentForExercise(ex.exercise_id)"
+                                    @apply="ex.working_weight_kg = $event"
                                 />
                                 <input
                                     v-model="ex.note"

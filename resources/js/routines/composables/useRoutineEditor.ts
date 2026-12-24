@@ -49,6 +49,7 @@ import {
 } from '@/routines/lib/exerciseProfiles';
 import { formatRest, normalizeRestSeconds } from '@/routines/lib/formatRest';
 import { optionalRepsPlaceholder } from '@/routines/lib/optionalReps';
+import { offRackWeightsKg, snapWeightsToRack } from '@/routines/lib/rackWarnings';
 import { deleteRoutine as deleteRoutineMutation, duplicateRoutine as duplicateRoutineMutation } from '@/routines/lib/routineMutations';
 import { addWarmUpStep, clearWarmUp, removeWarmUpStep, sanitizeWarmUpStepsForSave, setWarmUpText, warmUpText } from '@/routines/lib/warmUp';
 import type { Block, BlockExercise, EquipmentOption, ExerciseOption, MuscleGroupOption, RoutinePayload, WarmUpStep } from '@/routines/types';
@@ -543,14 +544,15 @@ export function createRoutineEditor(props: EditRoutineProps) {
     const equipmentForExercise = (exerciseId: number | null | undefined): string | null =>
         exerciseId == null ? null : (catalog.value.find((exercise) => exercise.id === exerciseId)?.equipment ?? null);
 
+    const blockUsesDumbbells = (block: Block): boolean =>
+        block.exercises.some((exercise) => equipmentForExercise(exercise.exercise_id) === 'dumbbell');
+
     /**
      * Rack weights inside the current Start/End bounds, heaviest first, capped at the
      * segment limit the server accepts. Empty unless the block's lift is a dumbbell.
      */
     const rackFillFor = (block: Block): { weightsG: number[]; truncated: boolean } => {
-        const usesDumbbells = block.exercises.some((exercise) => equipmentForExercise(exercise.exercise_id) === 'dumbbell');
-
-        if (!usesDumbbells || rackWeightsG.value.length === 0) {
+        if (!blockUsesDumbbells(block) || rackWeightsG.value.length === 0) {
             return { weightsG: [], truncated: false };
         }
 
@@ -566,6 +568,39 @@ export function createRoutineEditor(props: EditRoutineProps) {
 
     const onFillDropsetFromRack = (block: Block, setIndex: number) => {
         applyRunTheRackFromRack(block, setIndex, rackFillFor(block).weightsG);
+    };
+
+    const onSnapDropsetToRack = (block: Block, setIndex: number) => {
+        const recipe = dropsetForIndex(block, setIndex);
+
+        if (!recipe || rackWeightsG.value.length === 0) {
+            return;
+        }
+
+        const snapped = snapWeightsToRack(
+            rackWeightsG.value,
+            recipe.segments.map((segment) => segment.weight_kg),
+        );
+
+        // Snapping must not collapse a dropset below the two-segment minimum.
+        if (snapped.length < 2) {
+            return;
+        }
+
+        recipe.segments = snapped.map((weightKg) => ({ weight_kg: weightKg }));
+    };
+
+    const offRackDropsetWeights = (block: Block, setIndex: number): number[] => {
+        const recipe = dropsetForIndex(block, setIndex);
+
+        if (!recipe || rackWeightsG.value.length === 0) {
+            return [];
+        }
+
+        return offRackWeightsKg(
+            rackWeightsG.value,
+            recipe.segments.map((segment) => segment.weight_kg),
+        );
     };
 
     watch(
@@ -752,6 +787,11 @@ export function createRoutineEditor(props: EditRoutineProps) {
         applyRunTheRack: onApplyRunTheRack,
         rackFillFor,
         applyDropsetRackFill: onFillDropsetFromRack,
+        snapDropsetToRack: onSnapDropsetToRack,
+        offRackDropsetWeights,
+        blockUsesDumbbells,
+        rackWeightsG,
+        equipmentForExercise,
         save,
         duplicateRoutine,
         deleteRoutine,

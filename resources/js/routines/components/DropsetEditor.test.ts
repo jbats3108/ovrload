@@ -34,6 +34,14 @@ async function promoteToDropset(editor: ReturnType<typeof createRoutineEditor>) 
     await nextTick();
 }
 
+function setSegments(editor: ReturnType<typeof createRoutineEditor>, weightsKg: number[]) {
+    const recipe = editor.form.blocks[0].working.dropsets.find((dropset) => dropset.set_index === 0);
+
+    if (recipe) {
+        recipe.segments = weightsKg.map((weight_kg) => ({ weight_kg }));
+    }
+}
+
 describe('DropsetEditor rack fill', () => {
     it('offers the saved rack for a dumbbell lift', async () => {
         const { wrapper, editor } = mountDropsetEditor();
@@ -63,5 +71,36 @@ describe('DropsetEditor rack fill', () => {
 
         expect(wrapper.findAll('button').some((button) => button.text().startsWith('Fill from rack'))).toBe(false);
         expect(wrapper.text()).toContain('Step');
+    });
+
+    it('flags segments that are not on the rack and snaps them on request', async () => {
+        const { wrapper, editor } = mountDropsetEditor();
+        await promoteToDropset(editor);
+        setSegments(editor, [15, 12.5]);
+        await nextTick();
+
+        expect(wrapper.text()).toContain('1 segment not on your rack.');
+
+        await wrapper
+            .findAll('button')
+            .find((button) => button.text() === 'Snap to rack')
+            ?.trigger('click');
+
+        expect(editor.form.blocks[0].working.dropsets[0]?.segments).toEqual([{ weight_kg: 15 }, { weight_kg: 10 }]);
+        expect(wrapper.text()).not.toContain('not on your rack');
+    });
+
+    it('leaves a dropset alone when snapping would collapse it to one segment', async () => {
+        const { wrapper, editor } = mountDropsetEditor();
+        await promoteToDropset(editor);
+        setSegments(editor, [20, 19]);
+        await nextTick();
+
+        await wrapper
+            .findAll('button')
+            .find((button) => button.text() === 'Snap to rack')
+            ?.trigger('click');
+
+        expect(editor.form.blocks[0].working.dropsets[0]?.segments).toEqual([{ weight_kg: 20 }, { weight_kg: 19 }]);
     });
 });

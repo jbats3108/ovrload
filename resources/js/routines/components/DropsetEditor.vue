@@ -23,9 +23,13 @@ const {
     applyRunTheRack,
     rackFillFor,
     applyDropsetRackFill,
+    offRackDropsetWeights,
+    snapDropsetToRack,
+    blockUsesDumbbells,
 } = useRoutineEditor();
 
 const rackFill = computed(() => rackFillFor(block));
+const offRackSegments = (index: number): number[] => (blockUsesDumbbells(block) ? offRackDropsetWeights(block, index) : []);
 </script>
 
 <template>
@@ -58,6 +62,12 @@ const rackFill = computed(() => rackFillFor(block));
             <div :class="d.addDropContainer">
                 <button type="button" :class="d.addDropButton" @click="addDropsetSegment(block, setIndex - 1)">+ Drop</button>
             </div>
+            <p v-if="offRackSegments(setIndex - 1).length" class="mt-1 text-xs text-muted-foreground">
+                {{ offRackSegments(setIndex - 1).length }} segment{{ offRackSegments(setIndex - 1).length === 1 ? '' : 's' }} not on your rack.
+                <button type="button" class="text-primary underline-offset-2 hover:underline" @click="snapDropsetToRack(block, setIndex - 1)">
+                    Snap to rack
+                </button>
+            </p>
             <div class="mt-3 border-t border-border pt-2">
                 <p class="mb-1 text-xs text-muted-foreground">Run the rack</p>
                 <div :class="d.rackControls">
