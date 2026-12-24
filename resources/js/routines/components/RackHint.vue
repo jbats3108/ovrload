@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { nearestRackWeightKg, rackHintFor } from '@/routines/lib/rackWarnings';
+import { nearestRackWeightKg } from '@/shared/lib/rackMath';
+import { rackHintFor } from '@/routines/lib/rackWarnings';
 import { computed } from 'vue';
 
 const {

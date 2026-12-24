@@ -43,6 +43,7 @@ class UserDataExporterTest extends TestCase
             'exported_at',
             'profile',
             'plate_profile',
+            'dumbbell_inventory',
             'exercise_profiles',
             'custom_exercises',
             'routines',

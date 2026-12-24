@@ -24,6 +24,41 @@ function mountPlayer(overrides: Parameters<typeof workoutPayload>[0] = {}, plate
     return player;
 }
 
+function mountDumbbellPlayer(rackWeightsG: number[], overrides: Parameters<typeof workoutPayload>[0] = {}): ReturnType<typeof createWorkoutPlayer> {
+    let player!: ReturnType<typeof createWorkoutPlayer>;
+    const Wrapper = defineComponent({
+        setup() {
+            player = createWorkoutPlayer({
+                workout: workoutPayload({
+                    blocks: [
+                        playerBlock({
+                            exercises: [
+                                {
+                                    id: 10,
+                                    name: 'Dumbbell Curl',
+                                    working_weight_kg: 13,
+                                    note: null,
+                                    prescribed_reps: 10,
+                                    achievement_floor: null,
+                                    progression_target: null,
+                                    position: 0,
+                                },
+                            ],
+                            sets: [playerSet({ id: 1, workout_block_exercise_id: 10, equipment: 'dumbbell', target_weight_kg: 13 })],
+                        }),
+                    ],
+                    ...overrides,
+                }),
+                plate_profile: plateProfile(),
+                dumbbell_inventory: { weights_g: rackWeightsG },
+            });
+            return () => h('div');
+        },
+    });
+    mount(Wrapper);
+    return player;
+}
+
 describe('createWorkoutPlayer', () => {
     beforeEach(() => {
         vi.clearAllMocks();
@@ -1928,5 +1963,86 @@ describe('useWorkoutPlayer', () => {
             global: { provide: { [workoutPlayerKey as symbol]: player } },
         });
         expect(injected).toBe(player);
+    });
+});
+
+describe('dumbbell rack guidance', () => {
+    const RACK = [10_000, 12_500, 15_000];
+
+    it('guides the stage weight against the saved rack', () => {
+        const player = mountDumbbellPlayer(RACK);
+
+        expect(player.stageDumbbellGuide.value).toEqual({ weightKg: 13, nearestKg: 12.5, onRack: false });
+    });
+
+    it('applies the nearest rack weight to the stage and the log form', () => {
+        const player = mountDumbbellPlayer(RACK);
+
+        player.applyStageNearestDumbbell();
+
+        expect(player.setForm.weight_kg).toBe(12.5);
+        expect(player.stageDumbbellGuide.value?.onRack).toBe(true);
+    });
+
+    it('has no guidance without a saved rack', () => {
+        const player = mountDumbbellPlayer([]);
+
+        expect(player.stageDumbbellGuide.value).toBeNull();
+        expect(player.logDumbbellGuide.value).toBeNull();
+    });
+
+    it('has no guidance for barbell work', () => {
+        const player = mountPlayer({
+            blocks: [playerBlock({ sets: [playerSet({ id: 1, equipment: 'barbell', target_weight_kg: 13 })] })],
+        });
+
+        expect(player.stageDumbbellGuide.value).toBeNull();
+    });
+
+    it('carries the guide into setup steps', () => {
+        let player!: ReturnType<typeof createWorkoutPlayer>;
+        const Wrapper = defineComponent({
+            setup() {
+                player = createWorkoutPlayer({
+                    workout: workoutPayload({
+                        blocks: [
+                            playerBlock({
+                                has_setup_after_warm_up: true,
+                                exercises: [
+                                    {
+                                        id: 10,
+                                        name: 'Dumbbell Curl',
+                                        working_weight_kg: 13,
+                                        note: null,
+                                        prescribed_reps: 10,
+                                        achievement_floor: null,
+                                        progression_target: null,
+                                        position: 0,
+                                    },
+                                ],
+                                sets: [
+                                    playerSet({ id: 1, group_type: 'warm_up', workout_block_exercise_id: 10, completed: true }),
+                                    playerSet({
+                                        id: 2,
+                                        workout_block_exercise_id: 10,
+                                        equipment: 'dumbbell',
+                                        target_weight_kg: 13,
+                                        target_reps: 10,
+                                    }),
+                                ],
+                            }),
+                        ],
+                    }),
+                    plate_profile: plateProfile(),
+                    dumbbell_inventory: { weights_g: RACK },
+                });
+                return () => h('div');
+            },
+        });
+        mount(Wrapper);
+
+        expect(player.focus.value.kind).toBe('setup');
+        expect(player.setupSteps.value[0]?.weightLabel).toBe('13');
+        expect(player.setupSteps.value[0]?.dumbbellGuide).toEqual({ weightKg: 13, nearestKg: 12.5, onRack: false });
     });
 });

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DumbbellGuideCard from '@/workouts/components/DumbbellGuideCard.vue';
 import PlateGuideCard from '@/workouts/components/PlateGuideCard.vue';
 import { useWorkoutPlayer } from '@/workouts/composables/useWorkoutPlayer';
 import { computed } from 'vue';
@@ -58,6 +59,12 @@ const isCircuitSetup = computed(() => focus.value.kind === 'setup' && focus.valu
                             :plate-profile="plateProfile"
                             @change-plate="(denominationG, change) => changeSetupPlate(step.setId, denominationG, change)"
                             @apply-nearest="applySetupNearestLoad(step.setId)"
+                        />
+                        <DumbbellGuideCard
+                            v-if="step.dumbbellGuide"
+                            :guide="step.dumbbellGuide"
+                            :off-rack-segments="step.offRackSegments"
+                            :weight-unit="workout.weight_unit"
                         />
                     </div>
                 </div>

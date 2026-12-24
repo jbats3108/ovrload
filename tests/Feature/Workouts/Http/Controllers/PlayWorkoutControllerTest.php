@@ -54,7 +54,28 @@ class PlayWorkoutControllerTest extends TestCase
                 ->where('workout.blocks.0.exercises.0.achievement_floor', $this->user->achievement_floor_default)
                 ->has('plate_profile.bars')
                 ->has('plate_profile.plates')
+                ->where('dumbbell_inventory.weights_g', [])
             );
+    }
+
+    #[Test]
+    public function it_sends_the_saved_dumbbell_rack_to_the_player(): void
+    {
+        $workout = $this->createPlayableWorkout();
+
+        $this->actingAs($this->user)->put(route('training.dumbbells.update'), [
+            'weights' => [
+                ['weight_g' => 12_500],
+                ['weight_g' => 10_000],
+            ],
+        ]);
+
+        $this->actingAs($this->user)
+            ->get(route('workouts.play', $workout))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page): Assert => $page
+                ->component('workouts/Play')
+                ->where('dumbbell_inventory.weights_g', [10_000, 12_500]));
     }
 
     #[Test]
