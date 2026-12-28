@@ -29,10 +29,10 @@ use Illuminate\Support\Collection;
  *     exercise_name: string
  * }
  */
-final class ExerciseProgressService
+final readonly class ExerciseProgressService
 {
     public function __construct(
-        private readonly ExerciseAliasService $aliases,
+        private ExerciseAliasService $aliases,
     ) {}
 
     /**
@@ -133,7 +133,7 @@ final class ExerciseProgressService
                 foreach ($block->blockExercises as $blockExercise) {
                     $achieved = $this->topAchievedSet($blockExercise);
 
-                    if ($achieved === null) {
+                    if (! $achieved instanceof WorkoutSet) {
                         continue;
                     }
 

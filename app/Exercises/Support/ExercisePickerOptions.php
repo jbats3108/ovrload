@@ -9,10 +9,10 @@ use App\Users\Models\User;
 use Inertia\DeferProp;
 use Inertia\Inertia;
 
-final class ExercisePickerOptions
+final readonly class ExercisePickerOptions
 {
     public function __construct(
-        private readonly ExerciseProgressService $progress,
+        private ExerciseProgressService $progress,
     ) {}
 
     /**

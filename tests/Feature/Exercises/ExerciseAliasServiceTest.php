@@ -58,7 +58,7 @@ class ExerciseAliasServiceTest extends TestCase
         $squat = $this->sharedExercise('Barbell Squat', 'barbell-squat');
 
         $this->expectException(ExerciseAliasException::class);
-        $this->expectExceptionMessage(ExerciseAliasService::SAME_EXERCISE_ERROR);
+        $this->expectExceptionMessageIsOrContains(ExerciseAliasService::SAME_EXERCISE_ERROR);
 
         $this->service->create($this->user, new StoreExerciseAliasData(
             sourceExerciseId: $squat->id,
@@ -79,7 +79,7 @@ class ExerciseAliasServiceTest extends TestCase
         ));
 
         $this->expectException(ExerciseAliasException::class);
-        $this->expectExceptionMessage(ExerciseAliasService::DUPLICATE_SOURCE_ERROR);
+        $this->expectExceptionMessageIsOrContains(ExerciseAliasService::DUPLICATE_SOURCE_ERROR);
 
         $this->service->create($this->user, new StoreExerciseAliasData(
             sourceExerciseId: $squat->id,
@@ -99,7 +99,7 @@ class ExerciseAliasServiceTest extends TestCase
         ));
 
         $this->expectException(ExerciseAliasException::class);
-        $this->expectExceptionMessage(ExerciseAliasService::CYCLE_ERROR);
+        $this->expectExceptionMessageIsOrContains(ExerciseAliasService::CYCLE_ERROR);
 
         $this->service->create($this->user, new StoreExerciseAliasData(
             sourceExerciseId: $backSquat->id,
@@ -124,7 +124,7 @@ class ExerciseAliasServiceTest extends TestCase
         ));
 
         $this->expectException(ExerciseAliasException::class);
-        $this->expectExceptionMessage(ExerciseAliasService::CYCLE_ERROR);
+        $this->expectExceptionMessageIsOrContains(ExerciseAliasService::CYCLE_ERROR);
 
         $this->service->create($this->user, new StoreExerciseAliasData(
             sourceExerciseId: $hackSquat->id,
@@ -164,7 +164,7 @@ class ExerciseAliasServiceTest extends TestCase
         ]);
 
         $this->expectException(ExerciseAliasException::class);
-        $this->expectExceptionMessage(ExerciseAliasService::UNKNOWN_EXERCISE_ERROR);
+        $this->expectExceptionMessageIsOrContains(ExerciseAliasService::UNKNOWN_EXERCISE_ERROR);
 
         $this->service->create($this->user, new StoreExerciseAliasData(
             sourceExerciseId: $squat->id,
@@ -195,7 +195,7 @@ class ExerciseAliasServiceTest extends TestCase
         $squat = $this->sharedExercise('Barbell Squat', 'barbell-squat');
 
         $this->expectException(ExerciseAliasException::class);
-        $this->expectExceptionMessage(ExerciseAliasService::UNKNOWN_EXERCISE_ERROR);
+        $this->expectExceptionMessageIsOrContains(ExerciseAliasService::UNKNOWN_EXERCISE_ERROR);
 
         $this->service->create($this->user, new StoreExerciseAliasData(
             sourceExerciseId: $squat->id,
@@ -209,7 +209,7 @@ class ExerciseAliasServiceTest extends TestCase
         $theirAlias = $this->aliasFor($this->otherUser, 'their-squat', 'their-back-squat');
 
         $this->expectException(ExerciseAliasException::class);
-        $this->expectExceptionMessage(ExerciseAliasService::UNKNOWN_EXERCISE_ERROR);
+        $this->expectExceptionMessageIsOrContains(ExerciseAliasService::UNKNOWN_EXERCISE_ERROR);
 
         try {
             $this->service->delete($this->user, $theirAlias);
