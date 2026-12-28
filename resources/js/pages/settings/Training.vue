@@ -5,8 +5,10 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { gramsToKg } from '@/lib/plateCalculator';
 import DumbbellRackSection from '@/settings/components/DumbbellRackSection.vue';
+import ExerciseLinksSection from '@/settings/components/ExerciseLinksSection.vue';
 import ExerciseProfilesSection from '@/settings/components/ExerciseProfilesSection.vue';
-import type { DumbbellInventory, ExerciseProfilePage, PlateProfile, WarmUpDefaultsScope, WarmUpStep } from '@/settings/types';
+import type { EquipmentOption, ExerciseOption, MuscleGroupOption } from '@/routines/types';
+import type { DumbbellInventory, ExerciseLink, ExerciseProfilePage, PlateProfile, WarmUpDefaultsScope, WarmUpStep } from '@/settings/types';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { tutorial } from '@/routes';
@@ -25,6 +27,10 @@ const props = defineProps<{
     plate_profile: PlateProfile;
     dumbbell_inventory: DumbbellInventory;
     exercise_profiles: ExerciseProfilePage;
+    exercise_links: ExerciseLink[];
+    exercises?: ExerciseOption[];
+    muscle_groups?: MuscleGroupOption[];
+    equipment_options?: EquipmentOption[];
 }>();
 
 const breadcrumbItems: BreadcrumbItem[] = [
@@ -300,6 +306,13 @@ const savePlates = () => {
                 </section>
 
                 <DumbbellRackSection :inventory="dumbbell_inventory" />
+
+                <ExerciseLinksSection
+                    :links="exercise_links"
+                    :exercises="exercises ?? []"
+                    :muscle-groups="muscle_groups ?? []"
+                    :equipment-options="equipment_options ?? []"
+                />
             </div>
         </SettingsLayout>
     </AppLayout>
