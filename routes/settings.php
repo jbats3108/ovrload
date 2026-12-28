@@ -8,6 +8,8 @@ use App\ExerciseProfiles\Http\Controllers\StoreExerciseProfileController;
 use App\ExerciseProfiles\Http\Controllers\SyncExerciseProfileController;
 use App\ExerciseProfiles\Http\Controllers\UpdateExerciseProfileController;
 use App\ExerciseProfiles\Models\ExerciseProfile;
+use App\Exercises\Http\Controllers\DeleteExerciseAliasController;
+use App\Exercises\Http\Controllers\StoreExerciseAliasController;
 use App\Settings\Http\Controllers\ExportUserDataController;
 use App\Settings\Http\Controllers\PasswordController;
 use App\Settings\Http\Controllers\ProfileController;
@@ -38,6 +40,13 @@ Route::middleware('auth')->group(function (): void {
     Route::post('settings/training/reset', [TrainingDefaultsController::class, 'reset'])->name('training.reset');
     Route::put('settings/training/plates', UpdatePlateProfileController::class)->name('training.plates.update');
     Route::put('settings/training/dumbbells', UpdateDumbbellInventoryController::class)->name('training.dumbbells.update');
+
+    Route::prefix('settings/exercise-links')->group(function (): void {
+        Route::post('/', StoreExerciseAliasController::class)->name('exercise-links.store');
+        Route::delete('/{exerciseAlias}', DeleteExerciseAliasController::class)
+            ->can('delete', 'exerciseAlias')
+            ->name('exercise-links.delete');
+    });
 
     Route::prefix('settings/exercise-profiles')->group(function (): void {
         Route::post('/', StoreExerciseProfileController::class)
