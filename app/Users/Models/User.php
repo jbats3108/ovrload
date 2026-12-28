@@ -5,6 +5,7 @@ namespace App\Users\Models;
 use App\Auth\Models\RegistrationInvite;
 use App\ExerciseProfiles\Models\ExerciseProfile;
 use App\Exercises\Models\Exercise;
+use App\Exercises\Models\ExerciseAlias;
 use App\Routines\Models\Routine;
 use App\Shared\Support\WarmUpStepSupport;
 use App\Users\Enums\ProgressionStyle;
@@ -126,6 +127,9 @@ class User extends Authenticatable
         static::deleting(function (User $user): void {
             // Routines/workouts soft-delete; hard-delete so restrictOnDelete exercise FKs clear
             // before customs are removed. Otherwise user delete nulls user_id and customs become shared.
+            // Aliases restrict-delete against custom exercises, so clear them
+            // before the customs below are force-deleted.
+            $user->exerciseAliases()->delete();
             $user->workouts()->withTrashed()->get()->each->forceDelete();
             $user->routines()->withTrashed()->get()->each->forceDelete();
             $user->customExercises()->withTrashed()->forceDelete();
@@ -152,6 +156,12 @@ class User extends Authenticatable
     public function customExercises(): HasMany
     {
         return $this->hasMany(Exercise::class);
+    }
+
+    /** @return HasMany<ExerciseAlias, $this> */
+    public function exerciseAliases(): HasMany
+    {
+        return $this->hasMany(ExerciseAlias::class);
     }
 
     /** @return HasMany<ExerciseProfile, $this> */
