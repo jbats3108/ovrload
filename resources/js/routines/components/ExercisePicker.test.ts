@@ -1,12 +1,13 @@
 import ExercisePicker from '@/routines/components/ExercisePicker.vue';
 import { createRoutineEditor, routineEditorKey } from '@/routines/composables/useRoutineEditor';
+import type { ExerciseOption } from '@/routines/types';
 import { exerciseOption, routinePayload } from '@/test/factories';
 import { inertiaMocks } from '@/test/inertiaMocks';
 import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { defineComponent, h, nextTick, provide, ref } from 'vue';
 
-function mountPicker() {
+function mountPicker(options: { exercises?: ExerciseOption[] } = {}) {
     const exerciseId = ref<number | null>(1);
     let editor!: ReturnType<typeof createRoutineEditor>;
     const Host = defineComponent({
@@ -34,7 +35,7 @@ function mountPicker() {
                         },
                     ],
                 }),
-                exercises: [exerciseOption(), exerciseOption({ id: 2, name: 'Row', primary_muscle_group: 'Back' })],
+                exercises: options.exercises ?? [exerciseOption(), exerciseOption({ id: 2, name: 'Row', primary_muscle_group: 'Back' })],
                 weight_unit: 'kg',
                 warm_up_defaults: [],
                 muscle_groups: [
@@ -149,4 +150,42 @@ describe('ExercisePicker', () => {
 
         expect(exerciseId.value).toBe(2);
     });
+
+    it('shows the last achieved set when the exercise has history', async () => {
+        const { wrapper } = mountPicker({
+            exercises: [
+                exerciseOption({
+                    last_weight_kg: 140,
+                    last_reps: 5,
+                    last_achieved_at: '2026-01-12T18:00:00+00:00',
+                    last_routine_name: 'Barbell Strength',
+                }),
+            ],
+        });
+
+        await wrapper.get('button[aria-haspopup="dialog"]').trigger('click');
+        await nextTick();
+
+        expect(lastOpenList()?.textContent).toContain('Last 140kg × 5');
+        expect(lastOpenList()?.textContent).toContain('Barbell Strength');
+    });
+
+    it('shows no hint without history', async () => {
+        const { wrapper } = mountPicker({
+            exercises: [exerciseOption({ id: 2, name: 'Row', primary_muscle_group: 'Back' })],
+        });
+
+        await wrapper.get('button[aria-haspopup="dialog"]').trigger('click');
+        await nextTick();
+
+        expect(lastOpenList()?.textContent).toContain('Row');
+        expect(lastOpenList()?.textContent).not.toContain('Last ');
+    });
 });
+
+/** Sheets teleport to the body and accumulate across mounts, so read the newest one. */
+function lastOpenList(): Element | null {
+    const lists = Array.from(document.body.querySelectorAll('ul'));
+
+    return lists[lists.length - 1] ?? null;
+}

@@ -26,6 +26,7 @@ class EditRoutineController extends Controller
         Routine $routine,
         ExerciseProfileService $exerciseProfiles,
         DumbbellInventoryService $dumbbellInventories,
+        ExercisePickerOptions $pickerOptions,
     ): Response {
         /** @var User $user */
         $user = $request->user();
@@ -58,7 +59,7 @@ class EditRoutineController extends Controller
 
         return Inertia::render('routines/Edit', [
             'routine' => Arr::except($payload, ['exercises', 'weight_unit']),
-            'exercises' => ExercisePickerOptions::deferFor($user),
+            'exercises' => $pickerOptions->deferFor($user, withProgress: true),
             'weight_unit' => $payload['weight_unit'],
             'warm_up_defaults' => $user->resolvedWarmUpStepsDefault(),
             'warm_up_defaults_scope' => ($user->warm_up_defaults_scope ?? WarmUpDefaultsScope::AllBlocks)->value,
