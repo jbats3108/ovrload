@@ -16,6 +16,7 @@ const toc = [
     { href: '#install', label: 'Install on your phone' },
     { href: '#oriented', label: 'Get oriented' },
     { href: '#training', label: 'Training preferences' },
+    { href: '#links', label: 'Shared exercise history' },
     { href: '#profiles', label: 'Exercise profiles' },
     { href: '#editor', label: 'Create a routine' },
     { href: '#summary', label: 'Read a routine' },
@@ -139,6 +140,30 @@ const toc = [
                 </p>
             </section>
 
+            <section id="links" class="mt-12 scroll-mt-20 space-y-3">
+                <h2 class="text-2xl font-bold tracking-tight">Share history between exercises</h2>
+                <p class="text-muted-foreground">
+                    When you pick an exercise in the editor, OVRLOAD looks up the heaviest working set you actually logged in your most recent
+                    finished workout on <strong class="text-foreground">any</strong> routine and shows it under the exercise name — for example
+                    <em>Last 140kg × 5 · 12 Jan 2026 · Barbell Strength</em>. It is a hint only: the working weight still starts at its usual default
+                    and is never filled in from history for you.
+                </p>
+                <p class="text-muted-foreground">
+                    Sometimes the same lift has two names — you trained Barbell Squat, and the routine you are building says Back Squat. Add an
+                    <strong class="text-foreground">Exercise link</strong> in Preferences to point one exercise’s history at another. The hint then
+                    reads <em>via Barbell Squat</em> so you can see where the number came from. Links are private to you, allow one target per
+                    exercise, cannot be made circular, and never change a routine’s working weight, a finished workout, or progression. Remove a link
+                    at any time — nothing else is deleted with it.
+                </p>
+                <p class="text-muted-foreground">
+                    Deload sessions, warm-ups, dropsets, timed holds, skipped sets, and incomplete workouts do not count when deciding what you last
+                    lifted. Rep ranges are not translated either: the hint shows the set as you performed it, so compare like with like.
+                </p>
+                <p v-if="isSignedIn">
+                    <Link :href="trainingEdit.url()" class="font-medium text-primary underline-offset-2 hover:underline">Manage exercise links</Link>
+                </p>
+            </section>
+
             <section id="profiles" class="mt-12 scroll-mt-20 space-y-3">
                 <h2 class="text-2xl font-bold tracking-tight">Choose an exercise profile</h2>
                 <p class="text-muted-foreground">
@@ -219,6 +244,12 @@ const toc = [
                     rack does not have and a hint names the nearest one — <strong class="text-foreground">Use nearest</strong> is there if you want
                     it, but nothing is rewritten or blocked. The same hint appears on deload weights and on dropset segments, with
                     <strong class="text-foreground">Snap to rack</strong> when a slot has drifted.
+                </p>
+                <p class="text-muted-foreground">
+                    The exercise picker also shows what you last lifted for that lift — for example
+                    <em>Last 140kg × 5 · 12 Jan 2026 · Barbell Strength</em> — so the working weight you set has a reference point. It is a hint:
+                    picking an exercise never fills the weight in for you. If the lift goes by a different name in your catalog, see
+                    <a href="#links" class="font-medium text-primary underline-offset-2 hover:underline">Share history between exercises</a>.
                 </p>
                 <p class="text-muted-foreground">
                     <strong class="text-foreground">Setup</strong> is a pause so you can load the bar or walk to a machine. You can put setup before

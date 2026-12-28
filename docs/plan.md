@@ -30,7 +30,7 @@ Open items only — `/beta-tester-faqs` is the record for what already shipped.
 - **Strava integration** — OAuth / direct sync / privacy grill later (manual `.fit` export + copy summary shipped)
 - **Garmin sync** — after Strava; the manual `.fit` payload generator is the foundation
 - **Ad-hoc / off-routine historical log (C2)** — log a lift not on a routine session; own grill (maybe after Play ad-hoc)
-- **Benchmark exercises / 1RMs** — track reference lifts / estimated maxes
+- **Benchmark exercises / 1RMs** — track reference lifts / estimated maxes; would also let a Last Set Hint translate a weight across rep ranges (Epley-style), which stays out of the hint until that exists
 - **In-app product tour** — after the public `/tutorial` page; own grill
 - **PT mode** — new user type; client roster; personal + client routines; PT→client share (includes client switching / former account switcher) — grill: [PT mode](#grill-pt-mode) (unpark when ready)
 - **Exercise videos (PT)** — park until PT mode exists — grill: [Exercise videos](#grill-exercise-videos-pt)

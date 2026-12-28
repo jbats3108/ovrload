@@ -57,6 +57,15 @@ _Avoid_: Top set, training max, TM
 A named movement in the library. Either shared (master catalog) or owned by a user (custom). No demo media required.
 _Avoid_: Movement, lift, catalog exercise (as a separate type)
 
+**Last Set Hint**:
+The editor’s read-out of the heaviest working set achieved for an **Exercise** in the user’s most recent finished standard **Workout**, on any routine (e.g. “Last 140kg × 5 · 12 Jan · Barbell Strength”). Advisory only: it never fills the **Working Weight** in.
+_Avoid_: Suggestion, autofill, 1RM estimate
+
+**Exercise Link**:
+A user’s rule that one **Exercise**’s logged history counts toward another when building a **Last Set Hint** (e.g. Barbell Squat → Back Squat). Per user, one target per source, never circular, and display-only — it changes no **Working Weight**, finished **Workout**, or progression.
+_UI_: shown as “Exercise links”; the hint adds “via <exercise>”.
+_Avoid_: Alias, merge, shared progress (as a noun for the link)
+
 **Exercise Profile**:
 A reusable training recipe for an exercise or block: an exact Target, an effective Floor, working Rest, an ordered warm-up ladder, and deload weight/reps factors. Applying one copies its values into the routine; Target/Floor/rest/warm-ups are not part of Workout history. Deload factors are also copied onto each routine exercise and **auto-pushed** when the profile’s factors change.
 _Avoid_: Scheme, programming style

@@ -4,8 +4,15 @@ import BrandName from '@/components/BrandName.vue';
 import PublicSiteHeader from '@/components/PublicSiteHeader.vue';
 import { Head, Link } from '@inertiajs/vue3';
 import { about, feedback, inviteRequest, privacy, tutorial } from '@/routes';
+import { update as trainingEdit } from '@/routes/training';
 
 const backlogItems = [
+    {
+        title: 'Shared exercise history',
+        description:
+            'When you pick an exercise, the editor hints the heaviest working set you logged in your most recent finished workout on any routine. If one lift goes by two names — Barbell Squat and Back Squat — add an Exercise link in Preferences to point one at the other. Hints only: nothing changes a routine weight, a past workout, or progression.',
+        recentlyAdded: true,
+    },
     {
         title: 'Exercise profiles',
         description:
@@ -282,6 +289,27 @@ function recentlyAdded(item: (typeof backlogItems)[number]): boolean {
                             Two things to know. <BrandName /> doesn’t record heart rate, so the exported file carries an estimate built from your sets
                             and rests rather than a measured trace. And the export is a manual file — there’s no direct Garmin or Strava connection
                             yet.
+                        </p>
+                    </div>
+                </article>
+
+                <article class="border-t border-border pt-6">
+                    <h2 class="text-lg font-semibold">How does it know my usual weight for an exercise?</h2>
+                    <div class="mt-2 space-y-3 text-muted-foreground">
+                        <p>
+                            When you pick an exercise in the routine editor, it looks through your finished workouts on
+                            <span class="font-medium text-foreground">every</span> routine and shows the heaviest working set from your most recent
+                            one — for example <em>Last 140kg × 5 · 12 Jan 2026 · Barbell Strength</em>. It’s a hint, not a prescription: your working
+                            weight still starts at its default, and nothing is filled in for you.
+                        </p>
+                        <p>
+                            Deload sessions, warm-ups, dropsets, timed holds and skipped sets don’t count, and rep ranges aren’t translated — the hint
+                            shows the set as you performed it. If you trained the same lift under a different name (Barbell Squat while the routine
+                            says Back Squat), add an <span class="font-medium text-foreground">Exercise link</span> in
+                            <Link :href="trainingEdit.url()" class="font-medium text-primary underline-offset-2 hover:underline">Preferences</Link>
+                            to point one exercise’s history at the other —
+                            <Link :href="tutorial.url()" class="font-medium text-primary underline-offset-2 hover:underline">the tutorial</Link>
+                            walks through it.
                         </p>
                     </div>
                 </article>
