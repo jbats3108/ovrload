@@ -178,6 +178,28 @@ class ExerciseLinksTest extends TestCase
         ])->assertRedirect(route('login'));
     }
 
+    #[Test]
+    public function training_page_loads_the_exercise_catalog_for_the_link_picker(): void
+    {
+        $squat = $this->sharedExercise('Barbell Squat', 'barbell-squat');
+
+        $this->actingAs($this->user)
+            ->get(route('training.edit'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('settings/Training')
+                ->loadDeferredProps(fn ($page) => $page->where(
+                    'exercises',
+                    function (mixed $exercises) use ($squat): bool {
+                        $rows = collect(is_iterable($exercises) ? $exercises : []);
+
+                        return $rows->contains(fn (mixed $row): bool => is_array($row)
+                            && ($row['id'] ?? null) === $squat->id
+                            && ($row['name'] ?? null) === 'Barbell Squat');
+                    },
+                )));
+    }
+
     private function sharedExercise(string $name, string $slug): Exercise
     {
         return Exercise::factory()->shared()->create([

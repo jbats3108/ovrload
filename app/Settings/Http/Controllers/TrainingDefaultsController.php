@@ -49,7 +49,7 @@ class TrainingDefaultsController extends Controller
             'dumbbell_inventory' => $dumbbellInventories->payloadFor($user),
             'exercise_profiles' => $exerciseProfiles->pageDataFor($user)->toArray(),
             'exercise_links' => $aliases->payloadFor($user),
-            'exercise_options' => $pickerOptions->deferFor($user),
+            'exercises' => $pickerOptions->deferFor($user),
             'muscle_groups' => MuscleGroup::query()
                 ->orderBy('name')
                 ->get()
