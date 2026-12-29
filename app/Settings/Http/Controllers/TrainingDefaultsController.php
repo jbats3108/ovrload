@@ -3,6 +3,10 @@
 namespace App\Settings\Http\Controllers;
 
 use App\ExerciseProfiles\Services\ExerciseProfileService;
+use App\Exercises\Enums\ExerciseEquipment;
+use App\Exercises\Services\ExerciseAliasService;
+use App\Exercises\Support\ExercisePickerOptions;
+use App\MuscleGroups\Models\MuscleGroup;
 use App\Shared\Enums\WarmUpWeightMode;
 use App\Shared\Http\Controllers\Controller;
 use App\Shared\Support\WarmUpStepSupport;
@@ -26,6 +30,8 @@ class TrainingDefaultsController extends Controller
         PlateProfileService $profiles,
         ExerciseProfileService $exerciseProfiles,
         DumbbellInventoryService $dumbbellInventories,
+        ExerciseAliasService $aliases,
+        ExercisePickerOptions $pickerOptions,
     ): Response {
         /** @var User $user */
         $user = $request->user();
@@ -42,6 +48,24 @@ class TrainingDefaultsController extends Controller
             'plate_profile' => $profiles->profilePayloadFor($user),
             'dumbbell_inventory' => $dumbbellInventories->payloadFor($user),
             'exercise_profiles' => $exerciseProfiles->pageDataFor($user)->toArray(),
+            'exercise_links' => $aliases->payloadFor($user),
+            'exercises' => $pickerOptions->deferFor($user),
+            'muscle_groups' => MuscleGroup::query()
+                ->orderBy('name')
+                ->get()
+                ->map(fn (MuscleGroup $group): array => [
+                    'name' => $group->getName(),
+                    'slug' => $group->getSlug(),
+                ])
+                ->values()
+                ->all(),
+            'equipment_options' => array_map(
+                fn (ExerciseEquipment $equipment): array => [
+                    'value' => $equipment->value,
+                    'label' => $equipment->label(),
+                ],
+                ExerciseEquipment::cases(),
+            ),
         ]);
     }
 

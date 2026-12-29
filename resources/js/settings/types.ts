@@ -72,3 +72,12 @@ export type PlateProfile = {
 export type DumbbellInventory = {
     weights_g: number[];
 };
+
+/** Per-user link: `source` history counts toward `target` in the editor's last-set hint. */
+export type ExerciseLink = {
+    id: number;
+    source_exercise_id: number;
+    source_exercise_name: string;
+    target_exercise_id: number;
+    target_exercise_name: string;
+};

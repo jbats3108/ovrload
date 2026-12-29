@@ -22,6 +22,7 @@ class PlayWorkoutController extends Controller
         Workout $workout,
         PlateProfileService $profiles,
         DumbbellInventoryService $dumbbellInventories,
+        ExercisePickerOptions $pickerOptions,
     ): Response {
         /** @var User $user */
         $user = $request->user();
@@ -30,7 +31,7 @@ class PlayWorkoutController extends Controller
             'workout' => WorkoutPlayerPageData::fromWorkout($workout, $user),
             'plate_profile' => $profiles->profilePayloadFor($user),
             'dumbbell_inventory' => $dumbbellInventories->payloadFor($user),
-            'exercises' => ExercisePickerOptions::deferFor($user),
+            'exercises' => $pickerOptions->deferFor($user),
             'muscle_groups' => MuscleGroup::query()
                 ->orderBy('name')
                 ->get()

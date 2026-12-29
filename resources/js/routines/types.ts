@@ -8,6 +8,13 @@ export type ExerciseOption = {
     primary_muscle_group: string;
     is_custom?: boolean;
     equipment?: string | null;
+    /** Heaviest set from this lifter's most recent finished workout, when one exists. */
+    last_weight_kg?: number | null;
+    last_reps?: number | null;
+    last_achieved_at?: string | null;
+    last_routine_name?: string | null;
+    /** Set when the history came from an exercise linked to this one. */
+    via_exercise_name?: string | null;
 };
 
 export type MuscleGroupOption = {

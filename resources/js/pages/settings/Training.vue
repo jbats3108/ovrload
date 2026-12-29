@@ -5,8 +5,10 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { gramsToKg } from '@/lib/plateCalculator';
 import DumbbellRackSection from '@/settings/components/DumbbellRackSection.vue';
+import ExerciseLinksSection from '@/settings/components/ExerciseLinksSection.vue';
 import ExerciseProfilesSection from '@/settings/components/ExerciseProfilesSection.vue';
-import type { DumbbellInventory, ExerciseProfilePage, PlateProfile, WarmUpDefaultsScope, WarmUpStep } from '@/settings/types';
+import type { EquipmentOption, ExerciseOption, MuscleGroupOption } from '@/routines/types';
+import type { DumbbellInventory, ExerciseLink, ExerciseProfilePage, PlateProfile, WarmUpDefaultsScope, WarmUpStep } from '@/settings/types';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { tutorial } from '@/routes';
@@ -25,6 +27,10 @@ const props = defineProps<{
     plate_profile: PlateProfile;
     dumbbell_inventory: DumbbellInventory;
     exercise_profiles: ExerciseProfilePage;
+    exercise_links: ExerciseLink[];
+    exercises?: ExerciseOption[];
+    muscle_groups?: MuscleGroupOption[];
+    equipment_options?: EquipmentOption[];
 }>();
 
 const breadcrumbItems: BreadcrumbItem[] = [
@@ -32,6 +38,15 @@ const breadcrumbItems: BreadcrumbItem[] = [
         title: 'Training',
         href: '/settings/training',
     },
+];
+
+/** Jump links: this page carries several independent preference groups. */
+const sectionLinks = [
+    { href: '#exercise-profiles', label: 'Exercise profiles' },
+    { href: '#defaults', label: 'Warm-up & progression' },
+    { href: '#plates', label: 'Plate profile' },
+    { href: '#dumbbells', label: 'Dumbbell rack' },
+    { href: '#exercise-links', label: 'Exercise links' },
 ];
 
 const form = useForm({
@@ -87,14 +102,29 @@ const savePlates = () => {
 
         <SettingsLayout section="Preferences">
             <div class="w-full space-y-10">
-                <p class="text-sm text-muted-foreground">
-                    <Link :href="tutorial.url()" class="font-medium text-primary underline-offset-2 hover:underline">Read the tutorial</Link>
-                    for how these defaults feed into routines and Play.
-                </p>
+                <div class="space-y-3">
+                    <p class="text-sm text-muted-foreground">
+                        <Link :href="tutorial.url()" class="font-medium text-primary underline-offset-2 hover:underline">Read the tutorial</Link>
+                        for how these defaults feed into routines and Play.
+                    </p>
 
-                <ExerciseProfilesSection :exercise-profiles="exercise_profiles" />
+                    <nav aria-label="Jump to a section" class="flex flex-wrap gap-2">
+                        <a
+                            v-for="jump in sectionLinks"
+                            :key="jump.href"
+                            :href="jump.href"
+                            class="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground hover:bg-card hover:text-foreground"
+                        >
+                            {{ jump.label }}
+                        </a>
+                    </nav>
+                </div>
 
-                <section class="space-y-6">
+                <div id="exercise-profiles" class="scroll-mt-24">
+                    <ExerciseProfilesSection :exercise-profiles="exercise_profiles" />
+                </div>
+
+                <section id="defaults" class="scroll-mt-24 space-y-6">
                     <HeadingSmall
                         title="Warm-up placement"
                         description="Choose where the selected profile's warm-up ladder is seeded when you add routine exercises."
@@ -202,7 +232,7 @@ const savePlates = () => {
                     </form>
                 </section>
 
-                <section class="space-y-6 border-t border-border pt-10">
+                <section id="plates" class="scroll-mt-24 space-y-6 border-t border-border pt-10">
                     <HeadingSmall title="Plate profile" description="Bars and plates for the calculator. Counts are total plates (both sides)." />
 
                     <form class="space-y-6" @submit.prevent="savePlates">
@@ -299,7 +329,18 @@ const savePlates = () => {
                     </form>
                 </section>
 
-                <DumbbellRackSection :inventory="dumbbell_inventory" />
+                <div id="dumbbells" class="scroll-mt-24">
+                    <DumbbellRackSection :inventory="dumbbell_inventory" />
+                </div>
+
+                <div id="exercise-links" class="scroll-mt-24">
+                    <ExerciseLinksSection
+                        :links="exercise_links"
+                        :exercises="exercises ?? []"
+                        :muscle-groups="muscle_groups ?? []"
+                        :equipment-options="equipment_options ?? []"
+                    />
+                </div>
             </div>
         </SettingsLayout>
     </AppLayout>

@@ -3,6 +3,7 @@ import InputError from '@/components/InputError.vue';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { routineEditorKey } from '@/routines/composables/useRoutineEditor';
 import { filterExercises } from '@/routines/lib/catalog';
+import { exerciseProgressHint } from '@/routines/lib/exerciseProgress';
 import type { EquipmentOption, ExerciseOption, MuscleGroupOption } from '@/routines/types';
 import { useHttp } from '@inertiajs/vue3';
 import { ChevronDown } from 'lucide-vue-next';
@@ -49,6 +50,27 @@ const equipmentOptions = computed(() => props.equipmentOptions ?? editor?.equipm
 const exerciseName = (id: number | null): string => catalog.value.find((exercise) => exercise.id === id)?.name ?? 'Exercise';
 
 const matches = computed(() => filterExercises(catalog.value, query.value));
+
+/**
+ * "Last time" hint per exercise, drawn from finished workouts. Read-only: picking an
+ * exercise never fills the working weight from it.
+ */
+const progressHints = computed(() => {
+    const weightUnit = editor?.weightUnit ?? 'kg';
+    const hints = new Map<number, string>();
+
+    matches.value.forEach((exercise) => {
+        const hint = exerciseProgressHint(exercise, weightUnit);
+
+        if (hint) {
+            hints.set(exercise.id, hint);
+        }
+    });
+
+    return hints;
+});
+
+const progressHint = (exercise: ExerciseOption): string | undefined => progressHints.value.get(exercise.id);
 
 const label = computed(() => {
     if (props.triggerLabel) {
@@ -318,6 +340,9 @@ const submitCreate = () => {
                                 </span>
                             </span>
                             <span class="font-mono text-xs text-muted-foreground">{{ exercise.primary_muscle_group }}</span>
+                            <span v-if="progressHint(exercise)" class="text-left text-xs text-muted-foreground">
+                                {{ progressHint(exercise) }}
+                            </span>
                         </button>
                     </li>
                     <li v-if="!matches.length" class="px-4 py-8 text-center text-sm text-muted-foreground">
