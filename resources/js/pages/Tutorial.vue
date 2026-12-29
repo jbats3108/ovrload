@@ -116,7 +116,8 @@ const toc = [
                     Open <strong class="text-foreground">Preferences</strong> before you build a lot of routines. The
                     <strong class="text-foreground">Exercise profiles</strong> section manages reusable Profile Details: Target, Floor, working Rest,
                     warm-up steps, and deload weight/reps factors. The separate warm-up placement setting controls whether a selected profile’s ladder
-                    seeds every new exercise or only the first one.
+                    seeds every new exercise or only the first one. The page is grouped by preference, and the
+                    <strong class="text-foreground">Jump to</strong> links at the top take you straight to a group.
                 </p>
                 <p class="text-muted-foreground">
                     <strong class="text-foreground">Progression style</strong> defaults here seed each
