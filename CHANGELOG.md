@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.4.0](https://github.com/jbats3108/ovrload/compare/v1.3.0...v1.4.0) (2026-12-29)
+
+
+### Features
+
+* **exercises:** add per-user exercise aliases for shared progress ([bb1fca3](https://github.com/jbats3108/ovrload/commit/bb1fca349b35656fff54d93cb5b6bdbf011e3d04))
+* **exercises:** look up an exercise's last achieved set across routines ([45397c8](https://github.com/jbats3108/ovrload/commit/45397c8fcffd5ce2ad3b755a77840155a07fc671))
+* **progress:** shared exercise progress ([ecafb73](https://github.com/jbats3108/ovrload/commit/ecafb73a23b7d211424b2682a9f219dde0988460))
+* **routines:** hint an exercise's last achieved set in the picker ([b501483](https://github.com/jbats3108/ovrload/commit/b5014839837ebb898261ba709b3dfa6c3a4a8197))
+* **settings:** add exercise-link CRUD on the Training page ([9dc9823](https://github.com/jbats3108/ovrload/commit/9dc9823cda79ded42df55db805692c62c81b8893))
+* **settings:** add jump links to the Training preferences page ([0bd4715](https://github.com/jbats3108/ovrload/commit/0bd47156e6095d58fdd950b5e3af08b3b4910ae1))
+* **settings:** manage exercise links on the Training page ([7f0cf71](https://github.com/jbats3108/ovrload/commit/7f0cf71fc1c71d02d65796f35a0beae21d618de8))
+
+
+### Bug Fixes
+
+* **deps:** patch four PHP packages flagged by composer audit ([22b6e24](https://github.com/jbats3108/ovrload/commit/22b6e2455dd46dab99d6702ef415ae02bbdcaa23))
+* **deps:** patch four PHP packages flagged by composer audit ([20a3feb](https://github.com/jbats3108/ovrload/commit/20a3feb9a2dd13c9b627bfea52aeadbdd464e1f9))
+* **settings:** load the exercise catalog into the links picker ([785db52](https://github.com/jbats3108/ovrload/commit/785db52e18a6e81eb2b4b929cb7f302eedf82258))
+
 ## [1.3.0](https://github.com/jbats3108/ovrload/compare/v1.2.2...v1.3.0) (2026-12-24)
 
 
