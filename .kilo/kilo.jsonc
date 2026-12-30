@@ -1,0 +1,10 @@
+{
+  // Kilo Code project configuration.
+  // Docs: https://kilo.ai/docs/customize/custom-rules
+  //
+  // Kilo does NOT auto-load .kilo/rules/*.md — rule files must be listed below.
+  // AGENTS.md at the repo root IS auto-loaded (do not repeat it here).
+  // The original Cline files (.clinerules/) are left in place and untouched.
+  "$schema": "https://app.kilo.ai/config.json",
+  "instructions": [".kilo/rules/*.md"]
+}
